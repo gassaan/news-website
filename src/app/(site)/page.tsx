@@ -7,6 +7,7 @@ import AdSlot from "@/components/AdSlot";
 import StoryCard from "@/components/StoryCard";
 import GalleryShot from "@/components/GalleryShot";
 import GraphicsSwipe from "@/components/GraphicsSwipe";
+import { jsonLdHtml, siteJsonLd } from "@/lib/structuredData";
 import {
   categories,
   getFeaturedArticles,
@@ -29,6 +30,7 @@ export default function Home() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(siteJsonLd()) }} />
       <HeroSlider articles={heroArticles} />
 
       <NewsTicker headlines={tickerHeadlines} />

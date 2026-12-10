@@ -7,5 +7,5 @@ export const dynamic = "force-static";
 export default function robots(): MetadataRoute.Robots {
   return COMING_SOON
     ? { rules: { userAgent: "*", disallow: "/" } }
-    : { rules: { userAgent: "*", allow: "/", disallow: "/studio/" } };
+    : { rules: { userAgent: "*", allow: "/", disallow: "/studio/" }, sitemap: "https://hulhangu.com/sitemap.xml" };
 }

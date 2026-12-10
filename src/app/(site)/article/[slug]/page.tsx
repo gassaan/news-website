@@ -28,6 +28,7 @@ import { getBreakingNews } from "@/lib/breaking";
 import { shareMetadata } from "@/lib/share";
 import { plainText } from "@/lib/richText";
 import { cmsImage } from "@/lib/cmsImages";
+import { articleJsonLd, jsonLdHtml } from "@/lib/structuredData";
 
 export function generateStaticParams() {
   return [...articles, ...reports].map((article) => ({ slug: article.slug }));
@@ -73,6 +74,7 @@ export default async function ArticlePage({
       )}
       <AdSlot place="article-top" className="art-top-ad" />
 
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(articleJsonLd(article, category)) }} />
       <article className="story-page art-page">
         <figure className="lead lead-hero">
           <ArticleImage slug={article.slug} alt={article.title} className="lead-img" priority sensitive={article.sensitive} reveal />
