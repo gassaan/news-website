@@ -5174,7 +5174,9 @@ a.slot:focus-visible {
 }
 
 /* ---------- Coming soon (before launch; lib/comingSoon.ts) ----------
-   The whole site stays in the page but hidden; only this shows. */
+   The whole site stays in the page but hidden; only this shows.
+   Design "9h · Glass band": small logo, a soft purple glow, and a frosted
+   band that scrolls "COMING SOON • hulhangu.com" across the screen. */
 .soon-page { display: none; }
 html[data-soon], html[data-soon] body { overflow: hidden; }
 html[data-soon] body > :not(.soon-page):not(script) { display: none !important; }
@@ -5182,14 +5184,11 @@ html[data-soon] .soon-page {
   position: fixed;
   inset: 0;
   z-index: 2147483647;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: block;
+  overflow: hidden;
   background: radial-gradient(120% 70% at 50% 0%, #5a35c9 0%, #2a1270 45%, #100428 100%);
   color: #fff;
   font-family: var(--font-inter), system-ui, sans-serif;
-  text-align: center;
 }
 .soon-grid {
   position: absolute;
@@ -5201,38 +5200,72 @@ html[data-soon] .soon-page {
   -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 30%, transparent 75%);
   mask-image: radial-gradient(circle at 50% 45%, #000 30%, transparent 75%);
 }
-.soon-body { position: relative; display: flex; flex-direction: column; align-items: center; gap: 26px; }
-.soon-logo { width: 115px; --logo: #fafafa; }
-.soon-chip {
-  margin: 0;
-  padding: 10px 20px;
-  border-radius: 999px;
-  background: rgba(168, 130, 255, 0.18);
-  border: 1px solid rgba(168, 130, 255, 0.5);
-  color: #e1d5ff;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+.soon-logo {
+  position: absolute;
+  left: 50%;
+  top: 33%;
+  width: 80px;
+  transform: translate(-50%, -50%);
+  --logo: #fafafa;
 }
-.soon-dots { display: flex; gap: 8px; }
-.soon-dots i { width: 8px; height: 8px; border-radius: 50%; background: #a882ff; animation: soon-dot 1.4s ease-in-out infinite; }
-.soon-dots i:nth-child(2) { animation-delay: 0.2s; }
-.soon-dots i:nth-child(3) { animation-delay: 0.4s; }
-@keyframes soon-dot { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .soon-dots i { animation: none; opacity: 0.6; } }
+.soon-orb {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: min(520px, 90vw);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #7b4dff, transparent 65%);
+  opacity: 0.7;
+}
+.soon-band {
+  position: absolute;
+  left: -15%;
+  right: -15%;
+  top: 60%;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  transform: rotate(-5deg);
+  background: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+}
+.soon-track {
+  display: flex;
+  flex: none;
+  white-space: nowrap;
+  animation: soon-scroll 40s linear infinite;
+}
+.soon-track > div { display: flex; flex: none; }
+.soon-track span {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+.soon-track b { font-weight: 800; text-transform: uppercase; }
+.soon-track i { font-style: normal; margin: 0 14px; opacity: 0.6; }
+@keyframes soon-scroll { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .soon-track { animation: none; } }
 .soon-foot {
   position: absolute;
+  left: 0;
+  right: 0;
   bottom: max(32px, env(safe-area-inset-bottom));
   margin: 0;
+  text-align: center;
   font-size: 14px;
   font-weight: 500;
   opacity: 0.7;
 }
 @media (min-width: 981px) {
-  .soon-body { gap: 34px; }
-  .soon-logo { width: 170px; }
-  .soon-chip { font-size: 15px; padding: 12px 26px; }
-  .soon-dots i { width: 10px; height: 10px; }
+  .soon-logo { width: 120px; }
+  .soon-band { height: 46px; transform: rotate(-3deg); }
+  .soon-track > div { display: flex; flex: none; }
+.soon-track span { font-size: 14px; }
   .soon-foot { font-size: 16px; }
 }
