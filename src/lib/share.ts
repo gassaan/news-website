@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { cmsImage } from "./cmsImages";
 
 // The site's public address, used for links that leave the site (Facebook, WhatsApp, ...).
-export const SITE_URL = `https://gassaan.github.io${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}`;
+export const SITE_URL = "https://hulhangu.com";
 
 // A 1200 × 630 JPEG of a dashboard photo, cut around its chosen focus point:
 // the size Facebook and WhatsApp show for a shared link.

@@ -6,7 +6,7 @@ import { API_URL } from "../../lib/api";
 import { plainText } from "../../lib/richText";
 
 // The site's public address (as in lib/share.ts, without loading the site's picture list).
-const SITE_URL = `https://gassaan.github.io${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}`;
+const SITE_URL = "https://hulhangu.com";
 
 // Article stages the team moves an article through before it's published.
 export const STAGE_OPTIONS = [
@@ -269,7 +269,7 @@ export function FacebookTextInput(props: TextInputProps) {
               <div className="fbp-nopic">No main photo yet</div>
             )}
             <div className="fbp-link-meta">
-              <small>GASSAAN.GITHUB.IO</small>
+              <small>HULHANGU.COM</small>
               <b dir="rtl">{doc.title || "…"}</b>
             </div>
           </div>

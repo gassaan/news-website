@@ -19,7 +19,7 @@ import { execSync } from "node:child_process";
 
 const GRAPH = "https://graph.facebook.com/v23.0";
 const { FACEBOOK_PAGE_ID: pageId, FACEBOOK_PAGE_TOKEN: pageToken, SANITY_WRITE_TOKEN: sanityToken } = process.env;
-const SITE_URL = (process.env.SITE_URL ?? "https://gassaan.github.io/news-website").replace(/\/$/, "");
+const SITE_URL = (process.env.SITE_URL ?? "https://hulhangu.com").replace(/\/$/, "");
 
 if (!pageId || !pageToken || !sanityToken) {
   console.log("[facebook] Not set up (missing FACEBOOK_PAGE_ID, FACEBOOK_PAGE_TOKEN or SANITY_WRITE_TOKEN): skipping.");

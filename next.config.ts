@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
-const basePath = process.env.GITHUB_ACTIONS ? "/news-website" : "";
+// The site lives at the root of hulhangu.com (it used to be gassaan.github.io/news-website).
+const basePath = "";
 
 const nextConfig: NextConfig = {
   output: "export",
