@@ -5202,7 +5202,7 @@ html[data-soon] .soon-page {
   mask-image: radial-gradient(circle at 50% 45%, #000 30%, transparent 75%);
 }
 .soon-body { position: relative; display: flex; flex-direction: column; align-items: center; gap: 26px; }
-.soon-logo { width: min(230px, 56vw); --logo: #fafafa; }
+.soon-logo { width: 115px; --logo: #fafafa; }
 .soon-chip {
   margin: 0;
   padding: 10px 20px;
@@ -5231,7 +5231,7 @@ html[data-soon] .soon-page {
 }
 @media (min-width: 981px) {
   .soon-body { gap: 34px; }
-  .soon-logo { width: 340px; }
+  .soon-logo { width: 170px; }
   .soon-chip { font-size: 15px; padding: 12px 26px; }
   .soon-dots i { width: 10px; height: 10px; }
   .soon-foot { font-size: 16px; }
