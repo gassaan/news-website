@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { API_URL, voterId } from "@/lib/api";
+import { soonLocked } from "@/lib/comingSoon";
 import { adStatus, pickAd, type Ad, type AdPicture } from "@/lib/adPlaces";
 
 // One advert space: picks a running advert for this place (checking its dates in the
@@ -13,7 +14,7 @@ import { adStatus, pickAd, type Ad, type AdPicture } from "@/lib/adPlaces";
 const queue = new Set<string>();
 let timer: ReturnType<typeof setTimeout> | undefined;
 export function send(event: "seen" | "tap", ads: string[]) {
-  if (!API_URL || !ads.length) return;
+  if (!API_URL || !ads.length || soonLocked()) return;
   const body = JSON.stringify({ event, ads: ads.slice(0, 10), voter: voterId() });
   // A beacon still arrives when the tap opens another page.
   if (!navigator.sendBeacon?.(`${API_URL}/ad`, body)) {

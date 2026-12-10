@@ -54,7 +54,8 @@ export default function CategoryMarquee({ categories }: { categories: Category[]
       if (!pausedRef.current) {
         const set = setWidthRef.current || el.scrollWidth / 2;
         posRef.current -= SPEED_PX_PER_SEC * dt;
-        while (posRef.current <= -set) {
+        // A hidden strip has no width (e.g. behind "Coming soon"): don't loop on it.
+        while (set > 0 && posRef.current <= -set) {
           posRef.current += set;
         }
         programmaticScroll = true;

@@ -1,3 +1,5 @@
+import { soonLocked } from "./comingSoon";
+
 // The small online service (api/) that keeps view counts, poll votes, story ratings and
 // comment likes, and takes in new comments. Its address is set when the site is built;
 // without it the site shows its earlier sample numbers.
@@ -29,7 +31,7 @@ export async function apiGet<T>(path: string): Promise<T | null> {
 }
 
 export async function apiPost<T>(path: string, data: unknown): Promise<T | null> {
-  if (!apiOn) return null;
+  if (!apiOn || soonLocked()) return null;
   try {
     const res = await fetch(`${API_URL}${path}`, {
       method: "POST",

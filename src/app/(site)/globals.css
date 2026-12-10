@@ -5172,3 +5172,67 @@ a.slot:focus-visible {
     max-width: calc(100% - 340px - 56px);
   }
 }
+
+/* ---------- Coming soon (before launch; lib/comingSoon.ts) ----------
+   The whole site stays in the page but hidden; only this shows. */
+.soon-page { display: none; }
+html[data-soon], html[data-soon] body { overflow: hidden; }
+html[data-soon] body > :not(.soon-page):not(script) { display: none !important; }
+html[data-soon] .soon-page {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(120% 70% at 50% 0%, #5a35c9 0%, #2a1270 45%, #100428 100%);
+  color: #fff;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  text-align: center;
+}
+.soon-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 34px 34px;
+  -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 30%, transparent 75%);
+  mask-image: radial-gradient(circle at 50% 45%, #000 30%, transparent 75%);
+}
+.soon-body { position: relative; display: flex; flex-direction: column; align-items: center; gap: 26px; }
+.soon-logo { width: min(230px, 56vw); --logo: #fafafa; }
+.soon-chip {
+  margin: 0;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(168, 130, 255, 0.18);
+  border: 1px solid rgba(168, 130, 255, 0.5);
+  color: #e1d5ff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.soon-dots { display: flex; gap: 8px; }
+.soon-dots i { width: 8px; height: 8px; border-radius: 50%; background: #a882ff; animation: soon-dot 1.4s ease-in-out infinite; }
+.soon-dots i:nth-child(2) { animation-delay: 0.2s; }
+.soon-dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes soon-dot { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .soon-dots i { animation: none; opacity: 0.6; } }
+.soon-foot {
+  position: absolute;
+  bottom: max(32px, env(safe-area-inset-bottom));
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.7;
+}
+@media (min-width: 981px) {
+  .soon-body { gap: 34px; }
+  .soon-logo { width: 340px; }
+  .soon-chip { font-size: 15px; padding: 12px 26px; }
+  .soon-dots i { width: 10px; height: 10px; }
+  .soon-foot { font-size: 16px; }
+}

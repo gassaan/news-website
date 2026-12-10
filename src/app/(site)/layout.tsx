@@ -4,6 +4,8 @@ import localFont from "next/font/local";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CardRipple from "@/components/CardRipple";
+import ComingSoon from "@/components/ComingSoon";
+import { COMING_SOON, COMING_SOON_SCRIPT } from "@/lib/comingSoon";
 import "./globals.css";
 
 // Loading skeleton for pictures: marks each picture once it has arrived (or failed), so
@@ -51,6 +53,8 @@ const inter = localFont({
 export const metadata: Metadata = {
   title: "Hulhangu",
   description: "ދިވެހި ބަހުން ޚަބަރު ފެތުރުމަށް ހަދާފައިވާ ސައިޓެއް",
+  // Before launch, ask search engines not to list any page.
+  ...(COMING_SOON ? { robots: { index: false, follow: false } } : {}),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -61,6 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="dv"
       dir="rtl"
       suppressHydrationWarning
+      data-soon={COMING_SOON ? "" : undefined}
       className={`${democratsAkBlack.variable} ${democratsAkuruBold.variable} ${democratsAkuruRegular.variable} ${inter.variable} h-full antialiased`}
     >
       <head>
@@ -78,12 +83,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <meta name="theme-color" media="(prefers-color-scheme: light)" content="#3e2180" />
       </head>
       <body className="bg-ground text-text font-body flex min-h-full flex-col font-bold">
+        {COMING_SOON && <script dangerouslySetInnerHTML={{ __html: COMING_SOON_SCRIPT }} />}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: IMG_WAIT_SCRIPT }} />
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
         <CardRipple />
+        {COMING_SOON && <ComingSoon />}
         {/* Cloudflare Web Analytics: visit counts without cookies. The token only sends
             counts and is public by design. Not on the dashboard (studio) pages. */}
         <script
