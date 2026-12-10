@@ -5203,7 +5203,7 @@ html[data-soon] .soon-page {
 .soon-logo {
   position: absolute;
   left: 50%;
-  top: 33%;
+  top: 44%;
   width: 80px;
   transform: translate(-50%, -50%);
   --logo: #fafafa;
@@ -5211,7 +5211,7 @@ html[data-soon] .soon-page {
 .soon-orb {
   position: absolute;
   left: 50%;
-  top: 62%;
+  top: 54%;
   width: min(520px, 90vw);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
@@ -5223,7 +5223,8 @@ html[data-soon] .soon-page {
   position: absolute;
   left: -15%;
   right: -15%;
-  top: 60%;
+  top: 54%;
+  margin-top: -19px;
   height: 38px;
   display: flex;
   align-items: center;
@@ -5264,7 +5265,7 @@ html[data-soon] .soon-page {
 }
 @media (min-width: 981px) {
   .soon-logo { width: 120px; }
-  .soon-band { height: 46px; transform: rotate(-3deg); }
+  .soon-band { height: 46px; margin-top: -23px; transform: rotate(-3deg); }
   .soon-track > div { display: flex; flex: none; }
 .soon-track span { font-size: 14px; }
   .soon-foot { font-size: 16px; }
