@@ -5239,7 +5239,7 @@ html[data-soon] .soon-page {
   display: flex;
   flex: none;
   white-space: nowrap;
-  animation: soon-scroll 40s linear infinite;
+  animation: soon-scroll 75s linear infinite;
 }
 .soon-track > div { display: flex; flex: none; }
 .soon-track span {
