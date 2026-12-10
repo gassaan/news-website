@@ -8,6 +8,6 @@
     "test": "node --no-warnings test/service.test.mjs"
   },
   "devDependencies": {
-    "wrangler": "4.153.0"
+    "wrangler": "4.172.1"
   }
 }
