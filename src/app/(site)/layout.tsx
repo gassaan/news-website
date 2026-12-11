@@ -39,6 +39,8 @@ const democratsAkuruRegular = localFont({
   weight: "400",
   variable: "--font-akuru-regular",
   display: "swap",
+  // Article text only, further down the page: fetched when needed, not ahead of the first screen.
+  preload: false,
 });
 
 // Inter (Latin) is kept in the project rather than fetched from Google Fonts at
@@ -48,6 +50,8 @@ const inter = localFont({
   weight: "100 900",
   variable: "--font-inter",
   display: "swap",
+  // English text is rare on the page: fetched when needed, not ahead of the first screen.
+  preload: false,
 });
 
 export const metadata: Metadata = {

@@ -31,6 +31,7 @@ export default function ArticleImage({
   className = "",
   sizes,
   priority = false,
+  early = false,
   sensitive = false,
   reveal = false,
 }: {
@@ -43,6 +44,9 @@ export default function ArticleImage({
   // The main picture at the top of the page: fetched straight away instead of
   // waiting until the page is laid out.
   priority?: boolean;
+  // Loaded straight away like priority, but after the pictures at the top of the
+  // page: the browser is not told to fetch it ahead of everything else.
+  early?: boolean;
   // A distressing photo: shown blurred. With reveal, a button lets the reader see it.
   sensitive?: boolean;
   reveal?: boolean;
@@ -61,9 +65,10 @@ export default function ArticleImage({
         // Order matters when the browser builds the picture: lazy, then the slot
         // width, then the sizes, then the address. Any other order can start a
         // second, full-width download.
-        priority ? (
+        priority || early ? (
           <EagerImg
             loading="eager"
+            fetchPriority={priority ? undefined : "low"}
             decoding="async"
             sizes={set ? slotSizes : undefined}
             srcSet={set}
