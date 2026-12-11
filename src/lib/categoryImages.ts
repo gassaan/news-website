@@ -1,8 +1,8 @@
-import dhuniye from "@/assets/categories/dhuniye.jpg";
-import kulhivaru from "@/assets/categories/kulhivaru.jpg";
-import life from "@/assets/categories/life.jpg";
-import siyaasee from "@/assets/categories/siyaasee.jpg";
-import viyafaari from "@/assets/categories/viyafaari.jpg";
+import dhuniye from "@/assets/categories/dhuniye.webp";
+import kulhivaru from "@/assets/categories/kulhivaru.webp";
+import life from "@/assets/categories/life.webp";
+import siyaasee from "@/assets/categories/siyaasee.webp";
+import viyafaari from "@/assets/categories/viyafaari.webp";
 
 const IMAGES: Record<string, string> = {
   siyaasee: siyaasee.src,
