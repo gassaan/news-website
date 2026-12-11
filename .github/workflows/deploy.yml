@@ -123,6 +123,22 @@ jobs:
       - run: npm run build
         env:
           NEXT_PUBLIC_API_URL: ${{ needs.api.outputs.url }}
+      # The same finished site also goes to Cloudflare Pages (project "hulhangu"), so it
+      # can be checked at hulhangu.pages.dev before hulhangu.com is moved there. Runs only
+      # once the Cloudflare secrets exist, and a failure here never stops GitHub Pages.
+      # Cloudflare isn't building anything, so this doesn't count toward its build limit.
+      - name: Send to Cloudflare Pages
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "No Cloudflare secrets: skipping Cloudflare Pages."; exit 0
+          fi
+          npx --yes wrangler@4 pages project list | grep -qw hulhangu \
+            || npx --yes wrangler@4 pages project create hulhangu --production-branch=main
+          npx --yes wrangler@4 pages deploy out --project-name=hulhangu --branch=main --commit-dirty=true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
