@@ -11,7 +11,7 @@
 // the pages themselves are still public files.
 export const COMING_SOON = true;
 
-const PREVIEW_HASH = "eba111f516f0201f0acd5b4b5ed44f0a6972b2625736326097829fbc6d43e833";
+const PREVIEW_HASH = "bf9aa77a125e2b33149facf8ddfea4259b856b1cc34d407d38fb59391884dce2";
 const STUDIO_LOGIN = "__studio_auth_token_b2549qo6";
 
 // Runs before the page shows. The page starts hidden behind "Coming soon"
