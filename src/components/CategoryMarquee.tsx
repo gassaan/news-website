@@ -1,13 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import CategoryTile from "./CategoryTile";
 import { Category } from "@/lib/articles";
 
 const SPEED_PX_PER_SEC = 40;
 const RESUME_DELAY_MS = 250;
 
+// Computers (981px and wider) show each category once, side by side and still
+// (globals.css, "Categories"); only phones and tablets get the moving strip.
+const WIDE = "(min-width: 981px)";
+function subscribeWide(onChange: () => void) {
+  const mq = window.matchMedia(WIDE);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
 export default function CategoryMarquee({ categories }: { categories: Category[] }) {
+  const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
   const trackRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(false);
   const posRef = useRef(0);
@@ -18,7 +28,7 @@ export default function CategoryMarquee({ categories }: { categories: Category[]
 
   useEffect(() => {
     const track = trackRef.current;
-    if (!track) return;
+    if (!track || wide) return;
     function measure() {
       const el = trackRef.current;
       const first = el?.children[0] as HTMLElement | undefined;
@@ -32,11 +42,11 @@ export default function CategoryMarquee({ categories }: { categories: Category[]
     const ro = new ResizeObserver(measure);
     ro.observe(track);
     return () => ro.disconnect();
-  }, [categories.length, copies]);
+  }, [categories.length, copies, wide]);
 
   useEffect(() => {
     const track = trackRef.current;
-    if (!track) return;
+    if (!track || wide) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let raf: number;
@@ -100,13 +110,17 @@ export default function CategoryMarquee({ categories }: { categories: Category[]
       if (resumeTimer) clearTimeout(resumeTimer);
       track.removeEventListener("pointerdown", onPointerDown);
       track.removeEventListener("scroll", onScroll);
+      // Back on the computer layout: start from the beginning again.
+      track.scrollLeft = 0;
+      posRef.current = 0;
     };
-  }, []);
+  }, [wide]);
 
   return (
-    <div className="cats" ref={trackRef}>
+    <div className="cats" ref={trackRef} style={{ "--n": categories.length } as React.CSSProperties}>
       {Array.from({ length: copies }, () => categories).flat().map((category, index) => (
-        <CategoryTile key={`${category.slug}-${index}`} category={category} />
+        // The repeats only feed the moving strip; computers hide them (globals.css).
+        <CategoryTile key={`${category.slug}-${index}`} category={category} copy={index >= categories.length} />
       ))}
     </div>
   );

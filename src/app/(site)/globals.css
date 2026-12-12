@@ -1251,12 +1251,23 @@ section {
 }
 /* Computers: smaller tiles (about a quarter smaller than a news card), with the name
    sized to match. */
+/* Computers: each category once, side by side across the page width, still (the
+   repeats that feed the phones' moving strip are hidden; CategoryMarquee). */
 @media (min-width: 981px) {
   .cats {
-    gap: 22px;
+    display: grid;
+    grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr));
+    gap: 24px;
+    max-width: var(--wrap);
+    margin-inline: auto;
+    padding-inline: 24px;
+    overflow: visible;
+  }
+  .cat[data-copy] {
+    display: none;
   }
   .cat {
-    width: 220px;
+    width: auto;
     border-radius: 26px;
   }
   .cat span {
