@@ -442,10 +442,15 @@ a {
    Hulhangu component styles (ported from design/hulhangu-design.html)
    ========================================================================== */
 
+/* The space between the screen's edges and the page (text, cards, header). */
+:root {
+  --gutter: 20px;
+}
+
 .wrap {
   max-width: var(--wrap, 1260px);
   margin-inline: auto;
-  padding-inline: 16px;
+  padding-inline: var(--gutter);
 }
 
 /* ---------- Header ---------- */
@@ -1177,7 +1182,7 @@ section {
   overflow-x: auto;
   scrollbar-width: none;
   padding-block: 6px;
-  padding-inline: 16px;
+  padding-inline: var(--gutter);
 }
 .cats::-webkit-scrollbar {
   display: none;
@@ -3795,8 +3800,8 @@ a.contact-card:hover {
   overflow-x: auto;
   scrollbar-width: none;
   padding-block: 4px;
-  margin-inline: -16px;
-  padding-inline: 16px;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
 }
 .chips::-webkit-scrollbar {
   display: none;
