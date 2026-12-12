@@ -1246,8 +1246,17 @@ section {
   font-size: clamp(32px, 4.4vw, 64px);
   transition: transform 0.2s;
 }
-.cat:hover span {
-  transform: scale(1.06);
+/* With a mouse, a tile lifts and its edge turns purple, like the news cards. */
+.cat {
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+@media (hover: hover) {
+  .cat:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-dim);
+  }
 }
 /* Computers: smaller tiles (about a quarter smaller than a news card), with the name
    sized to match. */
