@@ -12,12 +12,23 @@ const FLY_MS = 1000;
 // How far a card must be dragged before it counts as a swipe.
 const SWIPE_PX = 60;
 
-// The graphics sit in a small pile: the top one slides away to show the next.
+// How many graphics sit side by side on computers (globals.css, "gfx-row").
+const ROW = 3;
+
+// Phones: the graphics sit in a small pile; the top one slides away to show the next.
+// Computers: three side by side, sliding along by one (the pile is hidden by CSS).
 export default function GraphicsSwipe({ graphics }: { graphics: Graphic[] }) {
   const n = graphics.length;
-  const stackRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
+  // Computers: how far the row has slid along. It runs on past the last graphic into
+  // copies of the first ones, then jumps back without animating, so it never rewinds.
+  const [pos, setPos] = useState(0);
+  const posRef = useRef(0);
+  const [snap, setSnap] = useState(false);
+  const hoverRef = useRef(false);
+  const loops = n > ROW;
   const [leaving, setLeaving] = useState<{ index: number; dir: 1 | -1 } | null>(
     null,
   );
@@ -34,20 +45,34 @@ export default function GraphicsSwipe({ graphics }: { graphics: Graphic[] }) {
   function show(i: number) {
     activeRef.current = (i + n) % n;
     setActive(activeRef.current);
+    posRef.current = activeRef.current;
+    setPos(posRef.current);
   }
 
   // The top card flies off (right by default) and the next one rises.
   function next(dir: 1 | -1 = 1) {
     const from = activeRef.current;
     setLeaving({ index: from, dir });
-    show(from + 1);
+    activeRef.current = (from + 1) % n;
+    setActive(activeRef.current);
+    posRef.current += 1;
+    setPos(posRef.current);
     setTimeout(() => setLeaving((l) => (l?.index === from ? null : l)), FLY_MS);
+  }
+
+  // Computers: once the row has slid onto the copies, jump back to the real ones.
+  function onRowSlid(e: React.TransitionEvent) {
+    if (e.target !== e.currentTarget || posRef.current < n) return;
+    posRef.current -= n;
+    setSnap(true);
+    setPos(posRef.current);
+    requestAnimationFrame(() => requestAnimationFrame(() => setSnap(false)));
   }
 
   // Moves on every few seconds, only while on screen and nobody is touching it.
   useEffect(() => {
-    const stack = stackRef.current;
-    if (!stack || n < 2) return;
+    const box = boxRef.current;
+    if (!box || n < 2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let visible = false;
     const observer = new IntersectionObserver(
@@ -56,12 +81,13 @@ export default function GraphicsSwipe({ graphics }: { graphics: Graphic[] }) {
       },
       { threshold: 0.5 },
     );
-    observer.observe(stack);
+    observer.observe(box);
     let timer: ReturnType<typeof setTimeout> | undefined;
     function restart(ms: number) {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        if (visible && !openRef.current && !document.hidden) next(1);
+        const wide = window.matchMedia("(min-width: 981px)").matches;
+        if (visible && !openRef.current && !document.hidden && !(wide && (hoverRef.current || !loops))) next(1);
         restart(AUTO_MS);
       }, ms);
     }
@@ -73,7 +99,7 @@ export default function GraphicsSwipe({ graphics }: { graphics: Graphic[] }) {
       observer.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [n]);
+  }, [n, loops]);
 
   function onPointerDown(e: React.PointerEvent) {
     restartRef.current(RESUME_MS);
@@ -155,11 +181,43 @@ export default function GraphicsSwipe({ graphics }: { graphics: Graphic[] }) {
     };
   }
 
+  // Computers: the row, plus copies of the first few so it can keep sliding along.
+  const row = loops ? [...graphics, ...graphics.slice(0, ROW)] : graphics;
+
   return (
-    <>
+    <div ref={boxRef}>
+      <div
+        className="wrap gfx-row"
+        onMouseEnter={() => (hoverRef.current = true)}
+        onMouseLeave={() => (hoverRef.current = false)}
+      >
+        <div
+          className={`gfx-track${snap ? " snap" : ""}${loops ? "" : " few"}`}
+          style={{ "--pos": loops ? pos : 0 } as React.CSSProperties}
+          onTransitionEnd={onRowSlid}
+        >
+          {row.map((graphic, j) => {
+            const i = j % n;
+            const shown = !loops || (j >= pos && j < pos + ROW);
+            return (
+              <button
+                type="button"
+                className="gfx-card"
+                key={`${graphic.slug}-${j}`}
+                aria-label={graphic.title}
+                aria-hidden={!shown}
+                tabIndex={shown ? 0 : -1}
+                onClick={(e) => open(i, e.currentTarget)}
+              >
+                <ArticleImage slug={graphic.slug} alt="" className="gfx" sizes="400px" />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div
         className="gfx-stack"
-        ref={stackRef}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -185,7 +243,7 @@ export default function GraphicsSwipe({ graphics }: { graphics: Graphic[] }) {
       </div>
 
       {n > 1 && (
-        <div className="wrap dots">
+        <div className={`wrap dots${loops ? "" : " gfx-few-dots"}`}>
           {graphics.map((graphic, i) => (
             <button
               key={graphic.slug}
@@ -216,6 +274,6 @@ export default function GraphicsSwipe({ graphics }: { graphics: Graphic[] }) {
           }}
         />
       )}
-    </>
+    </div>
   );
 }

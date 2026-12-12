@@ -1381,6 +1381,52 @@ section {
     transition-duration: 0.01s;
   }
 }
+/* Computers: three graphics side by side, filling the page width, sliding along by
+   one (GraphicsSwipe). Phones keep the pile above; this row is hidden there. */
+.gfx-row {
+  display: none;
+}
+@media (min-width: 981px) {
+  .gfx-stack {
+    display: none;
+  }
+  .gfx-row {
+    display: block;
+    overflow: hidden;
+    padding-block: 6px 22px;
+  }
+  .gfx-track {
+    --gap: 24px;
+    display: flex;
+    gap: var(--gap);
+    /* The page reads right to left, so the next graphics come in from the left. */
+    transform: translateX(calc(var(--pos) * (100% + var(--gap)) / 3));
+    transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .gfx-track.snap {
+    transition: none;
+  }
+  .gfx-track.few {
+    justify-content: center;
+  }
+  .gfx-row .gfx-card {
+    width: calc((100% - 2 * var(--gap)) / 3);
+  }
+  .gfx-row .gfx-card:hover {
+    border-color: var(--accent-dim);
+  }
+  .gfx-row img {
+    -webkit-user-drag: none;
+  }
+  .gfx-few-dots {
+    display: none;
+  }
+}
+@media (min-width: 981px) and (prefers-reduced-motion: reduce) {
+  .gfx-track {
+    transition-duration: 0.01s;
+  }
+}
 
 /* ---------- Gallery ---------- */
 /* Album cards: the news card, plus small round photos on the cover's edge. */
