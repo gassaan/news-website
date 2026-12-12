@@ -5338,20 +5338,14 @@ html[data-soon] .soon-page {
 }
 
 /* ---------- Theme switch (ThemeToggle) ----------
-   A quick, smooth fade: the new light or dark look fades in over the old one in
-   0.4 s. The old look stays put underneath until it is covered. */
-::view-transition-old(root) {
-  animation: none;
-}
-::view-transition-new(root) {
-  animation: theme-fade 0.4s cubic-bezier(0.45, 0, 0.25, 1) both;
-  mix-blend-mode: normal;
-}
-@keyframes theme-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+   A quick, smooth fade: for 0.4 s after a switch, every colour on the page eases
+   from the old look to the new one. */
+html.theme-fading,
+html.theme-fading *,
+html.theme-fading *::before,
+html.theme-fading *::after {
+  transition-property: background-color, color, border-color, outline-color, fill, stroke, box-shadow, text-decoration-color !important;
+  transition-duration: 0.4s !important;
+  transition-timing-function: cubic-bezier(0.45, 0, 0.25, 1) !important;
+  transition-delay: 0s !important;
 }

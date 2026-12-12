@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 // Safari's top bar colour for each look: the header's colour (layout.tsx theme-color).
 const BAR = { dark: "#150735", light: "#3e2180" };
@@ -8,6 +8,8 @@ const BAR = { dark: "#150735", light: "#3e2180" };
 export default function ThemeToggle({ className = "" }: { className?: string }) {
   // The sun or moon spins in when tapped (not when the page first opens).
   const [tapped, setTapped] = useState(false);
+  // Ends the colour fade after a switch (see toggle).
+  const fadeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   function toggle() {
     setTapped(true);
@@ -17,15 +19,18 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
       (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
     const next = current === "light" ? "dark" : "light";
 
-    // The new look fades in quickly over the old one (globals.css, "Theme switch").
-    // Browsers without page transitions, or readers who prefer less motion, get the
-    // new look straight away.
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
-    if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // A quick, smooth fade: every colour on the page eases over to the new look
+    // (globals.css, "Theme switch"). The real page changes at once, so Safari's top
+    // bar, which takes its colour from the page, follows straight away instead of
+    // after the fade. Readers who prefer less motion get the new look instantly.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       apply(next);
       return;
     }
-    doc.startViewTransition(() => apply(next)).ready.catch(() => {});
+    clearTimeout(fadeTimer.current);
+    root.classList.add("theme-fading");
+    apply(next);
+    fadeTimer.current = setTimeout(() => root.classList.remove("theme-fading"), 450);
   }
 
   function apply(next: "light" | "dark") {
