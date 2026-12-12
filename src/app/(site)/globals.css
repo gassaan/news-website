@@ -5336,3 +5336,31 @@ html[data-soon] .soon-page {
 .soon-track span { font-size: 14px; }
   .soon-foot { font-size: 16px; }
 }
+
+/* ---------- Theme switch (ThemeToggle) ----------
+   The new light or dark look spreads out from the switch in a growing circle with a
+   soft, faded edge, easing in and out. The old look stays underneath until covered. */
+@property --reveal {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  /* Starts fully hidden: the soft edge is still outside the circle. */
+  --reveal: -22vmax;
+  -webkit-mask-image: radial-gradient(
+    circle at var(--reveal-x, 50%) var(--reveal-y, 0%),
+    #000 var(--reveal),
+    transparent calc(var(--reveal) + 22vmax)
+  );
+  mask-image: radial-gradient(
+    circle at var(--reveal-x, 50%) var(--reveal-y, 0%),
+    #000 var(--reveal),
+    transparent calc(var(--reveal) + 22vmax)
+  );
+}
