@@ -19,18 +19,28 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
       (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
     const next = current === "light" ? "dark" : "light";
 
-    // A quick, smooth fade: every colour on the page eases over to the new look
-    // (globals.css, "Theme switch"). The real page changes at once, so Safari's top
-    // bar, which takes its colour from the page, follows straight away instead of
-    // after the fade. Readers who prefer less motion get the new look instantly.
+    // A quick, smooth fade (globals.css, "Theme switch"). The page changes at once
+    // underneath a plain sheet in the old background colour, and the sheet fades away.
+    // Fading one sheet is light work that the phone's graphics chip does by itself, so
+    // it stays smooth; fading every colour on the page made phones stutter. The top
+    // bar sits above the sheet and eases its own colour, and Safari's top bar follows
+    // it. Readers who prefer less motion get the new look instantly.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       apply(next);
       return;
     }
     clearTimeout(fadeTimer.current);
+    document.querySelectorAll(".theme-veil").forEach((old) => old.remove());
+    const veil = document.createElement("div");
+    veil.className = "theme-veil";
+    veil.style.backgroundColor = getComputedStyle(root).backgroundColor;
+    document.body.append(veil);
     root.classList.add("theme-fading");
     apply(next);
-    fadeTimer.current = setTimeout(() => root.classList.remove("theme-fading"), 450);
+    fadeTimer.current = setTimeout(() => {
+      veil.remove();
+      root.classList.remove("theme-fading");
+    }, 320);
   }
 
   function apply(next: "light" | "dark") {

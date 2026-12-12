@@ -5338,14 +5338,33 @@ html[data-soon] .soon-page {
 }
 
 /* ---------- Theme switch (ThemeToggle) ----------
-   A quick, smooth fade: for 0.4 s after a switch, every colour on the page eases
-   from the old look to the new one. */
+   A quick, smooth fade. The page changes at once under a plain sheet in the old
+   background colour (.theme-veil), which fades away: one layer, so the phone's
+   graphics chip does it smoothly. Nothing else on the page eases its colours
+   meanwhile (that would make the phone repaint everything every frame), except the
+   top bar, which sits above the sheet and eases to its new colour in step. */
+.theme-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  pointer-events: none;
+  animation: theme-veil 0.26s cubic-bezier(0.3, 0, 0.2, 1) forwards;
+}
+@keyframes theme-veil {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
 html.theme-fading,
 html.theme-fading *,
 html.theme-fading *::before,
 html.theme-fading *::after {
-  transition-property: background-color, color, border-color, outline-color, fill, stroke, box-shadow, text-decoration-color !important;
-  transition-duration: 0.4s !important;
-  transition-timing-function: cubic-bezier(0.45, 0, 0.25, 1) !important;
+  transition: none !important;
+}
+html.theme-fading header.site,
+html.theme-fading header.site *,
+html.theme-fading header.site::before {
+  transition-property: background-color, color, border-color, fill, stroke !important;
+  transition-duration: 0.26s !important;
+  transition-timing-function: cubic-bezier(0.3, 0, 0.2, 1) !important;
   transition-delay: 0s !important;
 }
