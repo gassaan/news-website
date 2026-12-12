@@ -9,7 +9,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
   // The sun or moon spins in when tapped (not when the page first opens).
   const [tapped, setTapped] = useState(false);
 
-  function toggle(e: React.MouseEvent<HTMLButtonElement>) {
+  function toggle() {
     setTapped(true);
     const root = document.documentElement;
     const current =
@@ -17,31 +17,15 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
       (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
     const next = current === "light" ? "dark" : "light";
 
-    // The new look spreads out from the switch in a soft-edged circle (globals.css,
-    // "Theme switch"). Browsers without page transitions, or readers who prefer less
-    // motion, get the new look straight away.
+    // The new look fades in quickly over the old one (globals.css, "Theme switch").
+    // Browsers without page transitions, or readers who prefer less motion, get the
+    // new look straight away.
     const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
     if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       apply(next);
       return;
     }
-    const r = e.currentTarget.getBoundingClientRect();
-    root.style.setProperty("--reveal-x", `${((r.left + r.width / 2) / window.innerWidth) * 100}%`);
-    root.style.setProperty("--reveal-y", `${((r.top + r.height / 2) / window.innerHeight) * 100}%`);
-    const t = doc.startViewTransition(() => apply(next));
-    t.ready
-      .then(() => {
-        root.animate(
-          { "--reveal": ["-22vmax", "160vmax"] } as unknown as Keyframe[],
-          {
-            duration: 900,
-            easing: "cubic-bezier(0.45, 0, 0.25, 1)",
-            fill: "forwards",
-            pseudoElement: "::view-transition-new(root)",
-          },
-        );
-      })
-      .catch(() => {});
+    doc.startViewTransition(() => apply(next)).ready.catch(() => {});
   }
 
   function apply(next: "light" | "dark") {

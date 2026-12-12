@@ -5338,29 +5338,20 @@ html[data-soon] .soon-page {
 }
 
 /* ---------- Theme switch (ThemeToggle) ----------
-   The new light or dark look spreads out from the switch in a growing circle with a
-   soft, faded edge, easing in and out. The old look stays underneath until covered. */
-@property --reveal {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
+   A quick, smooth fade: the new light or dark look fades in over the old one in
+   0.4 s. The old look stays put underneath until it is covered. */
+::view-transition-old(root) {
   animation: none;
+}
+::view-transition-new(root) {
+  animation: theme-fade 0.4s cubic-bezier(0.45, 0, 0.25, 1) both;
   mix-blend-mode: normal;
 }
-::view-transition-new(root) {
-  /* Starts fully hidden: the soft edge is still outside the circle. */
-  --reveal: -22vmax;
-  -webkit-mask-image: radial-gradient(
-    circle at var(--reveal-x, 50%) var(--reveal-y, 0%),
-    #000 var(--reveal),
-    transparent calc(var(--reveal) + 22vmax)
-  );
-  mask-image: radial-gradient(
-    circle at var(--reveal-x, 50%) var(--reveal-y, 0%),
-    #000 var(--reveal),
-    transparent calc(var(--reveal) + 22vmax)
-  );
+@keyframes theme-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
