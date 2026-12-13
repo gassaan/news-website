@@ -5299,11 +5299,15 @@ a.slot:focus-visible {
     transform 0.2s,
     border-color 0.2s;
 }
+/* The photo fills the card's height, so it sits the same 7px from the card's top,
+   bottom and side, with corners that follow the card's (28px - 7px). */
 .side-latest .sl-card .ph {
   width: 96px;
-  height: 74px;
+  height: auto;
+  min-height: 74px;
+  align-self: stretch;
   aspect-ratio: auto;
-  border-radius: 22px;
+  border-radius: 21px;
   max-width: 100%;
 }
 .sl-card h3 {
