@@ -13,6 +13,7 @@ export default function ArticleBody({
   paragraphs,
   author,
   ad,
+  aside,
   countRead = false,
   tools = true,
 }: {
@@ -21,6 +22,8 @@ export default function ArticleBody({
   author: string;
   // The advert inside the article (from the newsroom's Ads), when there is one.
   ad?: ReactNode;
+  // Shown under the advert (the newest stories beside the text on wide computer screens).
+  aside?: ReactNode;
   // Articles only: noted once the reader reaches the last paragraph ("read to the end").
   countRead?: boolean;
   // The writer and text size row above the text; false when the page shows it elsewhere.
@@ -91,6 +94,7 @@ export default function ArticleBody({
               <figure className="in-ad">
                 {ad ?? <ArticleImage slug={`${slug}-ad`} alt="" sizes="(max-width: 720px) 92vw, 570px" />}
                 <small>Sponsored</small>
+                {aside}
               </figure>
             )}
           </Fragment>

@@ -10,6 +10,7 @@ import {
   viewCount,
   reports,
   formatDhivehiDate,
+  getLatestArticles,
 } from "@/lib/articles";
 import ArticleImage from "@/components/ArticleImage";
 import ArticleBody from "@/components/ArticleBody";
@@ -21,6 +22,7 @@ import PollCard from "@/components/PollCard";
 import CommentSection from "@/components/CommentSection";
 import ViewCount from "@/components/ViewCount";
 import SectionCarousel from "@/components/SectionCarousel";
+import SideLatest from "@/components/SideLatest";
 import Card from "@/components/Card";
 import AdSlot, { InArticleAd } from "@/components/AdSlot";
 import NewsTicker from "@/components/NewsTicker";
@@ -125,6 +127,7 @@ export default async function ArticlePage({
               tools={false}
               countRead
               ad={<InArticleAd placeholder={<ArticleImage slug={`${article.slug}-ad`} alt="" sizes="(max-width: 720px) 92vw, 570px" />} />}
+              aside={<SideLatest articles={getLatestArticles(5).filter((a) => a.slug !== article.slug).slice(0, 4)} />}
             />
             <ArticleActions
               title={article.title}
