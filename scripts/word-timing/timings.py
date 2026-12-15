@@ -63,12 +63,20 @@ def text_lines(body):
 
 
 def existing(slug, key):
+    """The timings already on the live site, if they're for this recording and text."""
+    url = f"{SITE}/word-timing/{urllib.parse.quote(slug)}.json"
+    # A browser-like name: Cloudflare turns away requests that look like bare scripts.
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; HulhanguPublish/1.0)", "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(f"{SITE}/word-timing/{urllib.parse.quote(slug)}.json", timeout=15) as r:
+        with urllib.request.urlopen(req, timeout=15) as r:
             data = json.load(r)
-        return data if data.get("key") == key else None
-    except Exception:
+    except Exception as e:
+        print(f"{slug}: no timings on the site yet ({e})")
         return None
+    if data.get("key") != key:
+        print(f"{slug}: recording or text changed since the timings were made")
+        return None
+    return data
 
 
 # ---------- Working out new timings (heavy tools, loaded only when needed) ----------
