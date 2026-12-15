@@ -118,6 +118,17 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Word timings for articles read aloud, so their words light up as they're read
+      # (scripts/word-timing/timings.py). Timings already on the site are reused; only
+      # new or changed recordings are worked out. If this fails, the site is still
+      # published, just without the highlighting for those articles.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Word timings for read-aloud audio
+        continue-on-error: true
+        timeout-minutes: 25
+        run: python scripts/word-timing/timings.py public/word-timing
       - run: npm run build
         env:
           NEXT_PUBLIC_API_URL: ${{ needs.api.outputs.url }}

@@ -5244,6 +5244,31 @@ a.slot:focus-visible {
   }
 }
 
+/* ---------- Read along (lib/readAlong.ts) ----------
+   While the article's recording plays, the word being read turns purple and grows a
+   little (7%, settling softly: "Pop B"); words already read turn a little brighter. */
+.rw {
+  display: inline-block;
+  transition:
+    transform 0.2s cubic-bezier(0.3, 1.25, 0.5, 1),
+    color 0.15s;
+}
+.rw.past {
+  color: var(--text);
+}
+.rw.on {
+  transform: scale(1.07);
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rw {
+    transition: none;
+  }
+  .rw.on {
+    transform: none;
+  }
+}
+
 /* ---------- Latest beside the article (SideLatest) ----------
    Wide computer screens: the newest stories under the square advert beside the
    article text, each in its own small card with its photo beside the headline.

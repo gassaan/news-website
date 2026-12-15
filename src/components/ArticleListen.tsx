@@ -17,9 +17,24 @@ function waveFor(seed: string): number[] {
 
 // The article read aloud (recorded in the dashboard): a round play button on the edge
 // of the main photo and a sound-wave strip under the headline that fills as it plays.
-// Tap or drag along the strip to jump.
-export default function ArticleListen({ src, title, image }: { src: string; title: string; image?: string }) {
+// Tap or drag along the strip to jump. With word timings (`timed`), the words light up
+// as they're read (lib/readAlong.ts).
+export default function ArticleListen({
+  src,
+  title,
+  image,
+  slug,
+  timed = false,
+}: {
+  src: string;
+  title: string;
+  image?: string;
+  slug?: string;
+  timed?: boolean;
+}) {
   const audio = useRef<HTMLAudioElement>(null);
+  // Read along starts the first time the recording plays.
+  const readAlong = useRef<"off" | "loading" | (() => void)>("off");
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [length, setLength] = useState(0);
@@ -61,7 +76,23 @@ export default function ArticleListen({ src, title, image }: { src: string; titl
     if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined")
       navigator.mediaSession.metadata = new MediaMetadata({ title, artist: "ހުޅަނގު", artwork: image ? [{ src: image }] : [] });
     a.play().catch(() => setPlaying(false));
+    if (timed && slug && readAlong.current === "off") {
+      readAlong.current = "loading";
+      Promise.all([import("@/lib/readAlong"), fetch(`/word-timing/${encodeURIComponent(slug)}.json`).then((r) => (r.ok ? r.json() : null))])
+        .then(([{ startReadAlong }, timing]) => {
+          const body = document.getElementById("artBody");
+          const stop = timing && body ? startReadAlong(a, timing, body, document.querySelector(".art-headline")) : null;
+          readAlong.current = stop ?? "off";
+        })
+        .catch(() => (readAlong.current = "off"));
+    }
   };
+  useEffect(
+    () => () => {
+      if (typeof readAlong.current === "function") readAlong.current();
+    },
+    [],
+  );
 
   const seekTo = (ratio: number) => {
     const a = audio.current;

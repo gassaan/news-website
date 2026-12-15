@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
@@ -114,7 +116,14 @@ export default async function ArticlePage({
             {article.excerpt.trim() && <p className="art-sum">{article.excerpt.trim()}</p>}
             <DateStamp className="art-date" date={article.publishedAt} />
             {article.audio && (
-              <ArticleListen src={article.audio} title={article.title} image={cmsImage(article.slug)?.src} />
+              <ArticleListen
+                src={article.audio}
+                title={article.title}
+                image={cmsImage(article.slug)?.src}
+                slug={article.slug}
+                // Word timings made at publish time (scripts/word-timing): the words light up as they're read.
+                timed={existsSync(join(process.cwd(), "public", "word-timing", `${article.slug}.json`))}
+              />
             )}
             <ArticleTools author={article.author} />
           </header>
