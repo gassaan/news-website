@@ -5260,6 +5260,16 @@ a.slot:focus-visible {
   transform: scale(1.07);
   color: var(--accent);
 }
+/* Light mode: the purple used elsewhere is nearly as dark as the article text, so the
+   word being read is a brighter violet there. */
+:root[data-theme="light"] .rw.on {
+  color: #7a2ff0;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .rw.on {
+    color: #7a2ff0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .rw {
     transition: none;
