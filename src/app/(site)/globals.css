@@ -2028,24 +2028,18 @@ section {
   background: var(--line);
   margin-bottom: clamp(16px, 2vw, 26px);
 }
-/* Listen to the article (ArticleListen.tsx): one rounded bar under the headline with
-   the play button, a sound-wave strip that fills right to left, and the time. */
-.listen-pill {
+/* Listen to the article (ArticleListen.tsx): a round play button under the headline
+   with a thin ring around it that fills as it plays (--p, 0 to 1). */
+.listen {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  width: min(100%, 460px);
-  margin-top: clamp(14px, 1.6vw, 22px);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding-block: 6px;
-  padding-inline: 6px 16px;
+  margin-top: clamp(18px, 2vw, 26px);
+  padding: 7px;
 }
 .listen-play {
+  position: relative;
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
   border: 0;
   border-radius: 50%;
   background: #8f66f0;
@@ -2060,39 +2054,27 @@ section {
 }
 .listen-play:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 10px;
 }
-.listen-bars {
-  flex: 1;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2px;
-  cursor: pointer;
-  touch-action: none;
+.listen-ring {
+  position: absolute;
+  inset: -7px;
+  width: 70px;
+  height: 70px;
+  transform: rotate(-90deg);
+  pointer-events: none;
 }
-.listen-bars span {
-  flex: 1;
-  max-width: 4px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--accent) 28%, transparent);
-  transition: background 0.2s;
+.listen-ring circle {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 26%, transparent);
+  stroke-width: 3;
 }
-.listen-bars span.on {
-  background: var(--accent);
-}
-.listen-bars:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-  border-radius: 6px;
-}
-.listen-time {
-  direction: ltr;
-  white-space: nowrap;
-  font-size: 13px;
-  color: var(--body-ink);
-  opacity: 0.85;
+.listen-ring .fill {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 182.2px;
+  stroke-dashoffset: calc(182.2px * (1 - var(--p, 0)));
+  transition: stroke-dashoffset 0.25s linear;
 }
 /* Article page headline, in the usual heading font (Democrats): calm and solid so
    every line reads equally clearly. A little smaller with tighter lines (30px on
@@ -5170,7 +5152,7 @@ a.slot:focus-visible {
     grid-column: 3;
     justify-self: end;
   }
-  .art-page .art-head .listen-pill {
+  .art-page .art-head .listen {
     grid-row: 5;
     grid-column: 1 / -1;
     margin: 16px 0 0;
