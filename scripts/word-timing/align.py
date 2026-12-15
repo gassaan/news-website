@@ -7,8 +7,9 @@ Dhivehi: the text is first written in Latin letters with uroman) through torchau
   python scripts/word-timing/align.py <slug> <out.json>
 
 Reads the published article (title + text) and its audio from Sanity's public API.
-Writes {"slug", "audio", "duration", "words": [[word, start, end], ...]} with times in
-seconds, words in reading order as they appear in the text (split on spaces).
+Writes {"slug", "audio", "duration", "title", "words": [[word, start, end], ...]} with
+times in seconds and words in reading order as they appear in the text (split on
+spaces). "title" says whether the recording starts with the headline.
 """
 
 import json
@@ -89,13 +90,7 @@ def emissions(model, wave):
     return torch.cat(parts, dim=1)
 
 
-def main(slug, out_path):
-    art = fetch_article(slug)
-    if not art or not art.get("audio"):
-        sys.exit(f"{slug}: no published article with audio")
-    lines = [art["title"]] + text_lines(art.get("body") or "")
-    words = [w for line in lines for w in line.split()]
-
+def romanize(words):
     roman = ur.Uroman()
     vocab = bundle.get_dict(star="*")
     tokens = []
@@ -103,19 +98,42 @@ def main(slug, out_path):
         r = roman.romanize_string(w).lower()
         r = "".join(c for c in r if c in vocab and c not in "-*")
         tokens.append(r or "*")  # numbers and symbols: match whatever is said there
+    return tokens
+
+
+def align(em, words):
+    """Each word's [start, end] frames, and how sure the model is overall (0-1)."""
+    spans = bundle.get_aligner()(em[0], bundle.get_tokenizer()(romanize(words)))
+    scores = [t.score for s in spans for t in s]
+    return spans, sum(scores) / max(1, len(scores))
+
+
+def main(slug, out_path):
+    art = fetch_article(slug)
+    if not art or not art.get("audio"):
+        sys.exit(f"{slug}: no published article with audio")
+    title = art["title"].split()
+    body = [w for line in text_lines(art.get("body") or "") for w in line.split()]
 
     model = bundle.get_model(with_star=True)
     wave = load_audio(art["audio"])
     em = emissions(model, wave)
-    aligner = bundle.get_aligner()
-    tokenizer = bundle.get_tokenizer()
-    spans = aligner(em[0], tokenizer(tokens))
     sec = wave.size(1) / em.size(1) / SR
+
+    # Some readers start with the headline, some don't: try both, keep the better match.
+    with_title, score_t = align(em, title + body)
+    body_only, score_b = align(em, body)
+    read_title = score_t >= score_b
+    words, spans = (title + body, with_title) if read_title else (body, body_only)
     timed = [[w, round(s[0].start * sec, 2), round(s[-1].end * sec, 2)] for w, s in zip(words, spans)]
 
     with open(out_path, "w", encoding="utf-8") as f:
-        json.dump({"slug": slug, "audio": art["audio"], "duration": round(wave.size(1) / SR, 2), "words": timed}, f, ensure_ascii=False)
-    print(f"{slug}: {len(timed)} words over {wave.size(1) / SR:.1f}s; title words read in {timed[len(lines[0].split()) - 1][2]:.1f}s")
+        json.dump(
+            {"slug": slug, "audio": art["audio"], "duration": round(wave.size(1) / SR, 2), "title": read_title, "words": timed},
+            f,
+            ensure_ascii=False,
+        )
+    print(f"{slug}: {len(timed)} words over {wave.size(1) / SR:.1f}s; headline read: {read_title} (match {score_t:.3f} with, {score_b:.3f} without)")
 
 
 if __name__ == "__main__":
