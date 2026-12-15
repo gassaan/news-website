@@ -19,8 +19,9 @@ import tempfile
 import urllib.parse
 import urllib.request
 
+import imageio_ffmpeg
+import numpy as np
 import torch
-import torchaudio
 import uroman as ur
 from torchaudio.pipelines import MMS_FA as bundle
 
@@ -57,13 +58,18 @@ def text_lines(body):
 
 
 def load_audio(url):
+    """The recording as 16 kHz mono samples (decoded with the ffmpeg that comes with
+    imageio-ffmpeg, so nothing else needs installing)."""
     with tempfile.TemporaryDirectory() as d:
-        src, wav = f"{d}/in", f"{d}/out.wav"
+        src = f"{d}/in"
         urllib.request.urlretrieve(url, src)
-        subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-ac", "1", "-ar", str(SR), wav], check=True)
-        wave, sr = torchaudio.load(wav)
-    assert sr == SR
-    return wave
+        raw = subprocess.run(
+            [imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", src, "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"],
+            check=True,
+            capture_output=True,
+        ).stdout
+    samples = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+    return torch.from_numpy(samples).unsqueeze(0)
 
 
 def emissions(model, wave):
