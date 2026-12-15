@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
-const BARS = 44;
+const BARS = 36;
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 // Bar heights for the sound-wave strip: the same pattern every visit for one article.
@@ -15,9 +15,9 @@ function waveFor(seed: string): number[] {
   });
 }
 
-// The article read aloud (recorded in the dashboard): a round play button on the edge
-// of the main photo and a sound-wave strip under the headline that fills as it plays.
-// Tap or drag along the strip to jump. With word timings (`timed`), the words light up
+// The article read aloud (recorded in the dashboard): one rounded bar under the
+// headline with the play button, a sound-wave strip that fills as it plays, and the
+// time. Tap or drag along the strip to jump. With word timings (`timed`), the words light up
 // as they're read (lib/readAlong.ts).
 export default function ArticleListen({
   src,
@@ -114,44 +114,42 @@ export default function ArticleListen({
   };
 
   return (
-    <>
+    <div className="listen-pill">
       <audio ref={audio} src={src} preload="metadata" />
-      <button type="button" className="listen-btn" aria-label={playing ? "ހުއްޓާ" : "ލިޔުން އަޑުއަހާ"} onClick={toggle}>
+      <button type="button" className="listen-play" aria-label={playing ? "ހުއްޓާ" : "ލިޔުން އަޑުއަހާ"} onClick={toggle}>
         {playing ? (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
           </svg>
         ) : (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M8 5v14l11-7z" />
           </svg>
         )}
       </button>
-      <div className="listen-wave">
-        <div
-          className="listen-bars"
-          role="slider"
-          tabIndex={0}
-          aria-label="ލިޔުމުގެ އަޑު"
-          aria-valuemin={0}
-          aria-valuemax={Math.round(length)}
-          aria-valuenow={Math.round(time)}
-          aria-valuetext={`${clock(time)} / ${clock(length)}`}
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            seekAt(e);
-          }}
-          onPointerMove={(e) => e.buttons && seekAt(e)}
-          onKeyDown={onKey}
-        >
-          {bars.map((h, i) => (
-            <span key={i} className={(i + 0.5) / BARS <= done ? "on" : undefined} style={{ height: h }} />
-          ))}
-        </div>
-        <span className="listen-time num">
-          {clock(time)} / {length ? clock(length) : "–:––"}
-        </span>
+      <div
+        className="listen-bars"
+        role="slider"
+        tabIndex={0}
+        aria-label="ލިޔުމުގެ އަޑު"
+        aria-valuemin={0}
+        aria-valuemax={Math.round(length)}
+        aria-valuenow={Math.round(time)}
+        aria-valuetext={`${clock(time)} / ${clock(length)}`}
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          seekAt(e);
+        }}
+        onPointerMove={(e) => e.buttons && seekAt(e)}
+        onKeyDown={onKey}
+      >
+        {bars.map((h, i) => (
+          <span key={i} className={(i + 0.5) / BARS <= done ? "on" : undefined} style={{ height: h }} />
+        ))}
       </div>
-    </>
+      <span className="listen-time num">
+        {clock(time)} / {length ? clock(length) : "–:––"}
+      </span>
+    </div>
   );
 }

@@ -2028,38 +2028,39 @@ section {
   background: var(--line);
   margin-bottom: clamp(16px, 2vw, 26px);
 }
-/* Listen to the article (ArticleListen.tsx): a round play button on the photo's
-   edge, and a sound-wave strip under the headline that fills right to left. */
-.listen-btn {
-  position: absolute;
-  top: -30px;
-  inset-inline-end: clamp(18px, 4vw, 60px);
-  z-index: 3;
-  width: 60px;
-  height: 60px;
-  border: 4px solid var(--ground);
-  border-radius: 50%;
-  background: #8f66f0;
-  color: #fff;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 8px 20px rgba(8, 0, 24, 0.45);
-  cursor: pointer;
-}
-/* Articles with audio: the photo's caption and view count sit a little higher,
-   clear of the play button. */
-.story-page:has(.listen-btn) .lead-hero figcaption {
-  bottom: calc(var(--sheet-overlap) + 44px);
-}
-.listen-btn:active {
-  transform: scale(0.95);
-}
-.listen-wave {
+/* Listen to the article (ArticleListen.tsx): one rounded bar under the headline with
+   the play button, a sound-wave strip that fills right to left, and the time. */
+.listen-pill {
   display: flex;
   align-items: center;
   gap: 12px;
   width: min(100%, 460px);
   margin-top: clamp(14px, 1.6vw, 22px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding-block: 6px;
+  padding-inline: 6px 16px;
+}
+.listen-play {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #8f66f0;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.listen-play:active {
+  transform: scale(0.94);
+}
+.listen-play:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 .listen-bars {
   flex: 1;
@@ -5112,8 +5113,7 @@ a.slot:focus-visible {
   .art-page .lead-hero .lead-img {
     height: clamp(380px, 34vw, 500px);
   }
-  .art-page .lead-hero figcaption,
-  .art-page:has(.listen-btn) .lead-hero figcaption {
+  .art-page .lead-hero figcaption {
     bottom: 14px;
     inset-inline: 14px;
   }
@@ -5170,16 +5170,10 @@ a.slot:focus-visible {
     grid-column: 3;
     justify-self: end;
   }
-  .art-page .art-head .listen-wave {
+  .art-page .art-head .listen-pill {
     grid-row: 5;
+    grid-column: 1 / -1;
     margin: 16px 0 0;
-  }
-  /* The play button sits on the photo's corner, as on phones. */
-  .art-page .art-head .listen-btn {
-    top: auto;
-    bottom: -30px;
-    inset-inline-end: auto;
-    inset-inline-start: calc(100% + 56px + 18px);
   }
   /* The article text area: the same width as the top bar, headline and photo. */
   .art-page > .art-sheet > .wrap,
