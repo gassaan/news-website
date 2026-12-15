@@ -783,7 +783,7 @@ export function AudioInput(props: ObjectInputProps) {
       <input
         ref={setFileInput}
         type="file"
-        accept="audio/*"
+        accept="audio/*,.wav,.wave,.m4a,.mp3,.aac,.aif,.aiff"
         hidden
         onChange={(e) => {
           const f = e.target.files?.[0];
