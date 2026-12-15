@@ -681,6 +681,8 @@ export function AudioInput(props: ObjectInputProps) {
   const [recorder, setRecorder] = useState<MediaRecorder | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [take, setTake] = useState<{ blob: Blob; url: string } | null>(null);
+  // A .wav being shrunk to .m4a before upload: how far along, 0–100.
+  const [shrinking, setShrinking] = useState<number | null>(null);
 
   useEffect(() => {
     if (!recorder) return;
@@ -712,6 +714,25 @@ export function AudioInput(props: ObjectInputProps) {
     } finally {
       setBusy(false);
     }
+  };
+
+  // A picked sound file. A big .wav or .aiff is first made into a small .m4a (see
+  // shrinkAudio.ts); if that doesn't work on this phone, the original is uploaded.
+  const pickFile = async (f: File) => {
+    const { isUncompressed, shrinkAudio, m4aName } = await import("./shrinkAudio");
+    if (!isUncompressed(f)) return upload(f, f.name);
+    setBusy(true);
+    setError("");
+    setShrinking(0);
+    let small: Blob | null = null;
+    try {
+      small = await shrinkAudio(f, (share) => setShrinking(Math.round(share * 100)));
+    } catch {
+      small = null;
+    } finally {
+      setShrinking(null);
+    }
+    await upload(small ?? f, small ? m4aName(f.name) : f.name);
   };
 
   const record = async () => {
@@ -751,8 +772,8 @@ export function AudioInput(props: ObjectInputProps) {
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0z" />
         </svg>
-        <b>{busy ? "Uploading…" : "From phone"}</b>
-        <small>A sound file</small>
+        <b>{shrinking !== null ? `Shrinking… ${shrinking}%` : busy ? "Uploading…" : "From phone"}</b>
+        <small>{shrinking !== null ? "Making a small .m4a" : "A sound file"}</small>
       </button>
     </div>
   );
@@ -766,8 +787,8 @@ export function AudioInput(props: ObjectInputProps) {
         hidden
         onChange={(e) => {
           const f = e.target.files?.[0];
-          if (f) upload(f, f.name);
           e.target.value = "";
+          if (f) pickFile(f);
         }}
       />
       {recorder ? (
