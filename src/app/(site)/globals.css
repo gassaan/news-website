@@ -857,9 +857,10 @@ section {
 .dots button[aria-current="true"] {
   background: var(--accent);
 }
-/* Top stories (HeroSlider.tsx): step dots in a rounded pill. Stories already shown
-   are bright dots, the current one stretches into a bar that fills right to left
-   until the next story (--dur), and the ones to come are dim. */
+/* Step dots, under the top stories (HeroSlider.tsx) and the graphics
+   (GraphicsSwipe.tsx), in a rounded pill. Slides already shown are bright dots, the
+   current one stretches into a bar that fills right to left until the next slide
+   (--dur, lib/stepDots.ts), and the ones to come are dim. */
 :root {
   --step-pill: #170a3a;
   --step-idle: #3a2770;
@@ -877,7 +878,7 @@ section {
     --step-on: #7a2ff0;
   }
 }
-.hero .dots.step {
+:is(.hero, .gfx-sec) .dots.step {
   width: fit-content;
   margin: 22px auto 0;
   align-items: center;
@@ -886,7 +887,7 @@ section {
   border-radius: 999px;
   background: var(--step-pill);
 }
-.hero .dots.step button {
+:is(.hero, .gfx-sec) .dots.step button {
   position: relative;
   overflow: hidden;
   width: 10px;
@@ -900,14 +901,14 @@ section {
     width 0.35s cubic-bezier(0.3, 0, 0.2, 1),
     background-color 0.3s;
 }
-.hero .dots.step button.done {
+:is(.hero, .gfx-sec) .dots.step button.done {
   background: var(--step-on);
 }
-.hero .dots.step button[aria-current="true"] {
+:is(.hero, .gfx-sec) .dots.step button[aria-current="true"] {
   width: 38px;
   background: var(--step-idle);
 }
-.hero .dots.step button[aria-current="true"]::after {
+:is(.hero, .gfx-sec) .dots.step button[aria-current="true"]::after {
   content: "";
   position: absolute;
   inset: 0 0 0 auto;
@@ -915,7 +916,7 @@ section {
   border-radius: 999px;
   background: var(--step-on);
 }
-.hero .dots.step.run button[aria-current="true"]::after {
+:is(.hero, .gfx-sec) .dots.step.run button[aria-current="true"]::after {
   animation: step-fill var(--dur, 6000ms) linear both;
 }
 @keyframes step-fill {
@@ -926,12 +927,12 @@ section {
     width: 100%;
   }
 }
-.hero .dots.step button:focus-visible {
+:is(.hero, .gfx-sec) .dots.step button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero .dots.step button {
+  :is(.hero, .gfx-sec) .dots.step button {
     transition: none;
   }
 }

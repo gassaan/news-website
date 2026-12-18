@@ -5,8 +5,9 @@ import { Article } from "@/lib/articles";
 import ArticleImage from "./ArticleImage";
 import DateStamp from "./DateStamp";
 import Link from "next/link";
+import { fillStepDots } from "@/lib/stepDots";
 
-const AUTO_MS = 6000;
+const AUTO_MS = 5000;
 // After a touch, the next story comes this long after the finger lifts.
 const RESUME_MS = 8000;
 const FLY_MS = 1000;
@@ -59,19 +60,13 @@ export default function HeroSlider({ articles }: { articles: Article[] }) {
     );
     observer.observe(stack);
     let timer: ReturnType<typeof setTimeout> | undefined;
-    function restart(ms: number) {
+    function restart(ms: number, fill = true) {
       clearTimeout(timer);
-      // Start the current dot filling again, over the time until the next story.
-      const dots = dotsRef.current;
-      if (dots) {
-        dots.style.setProperty("--dur", `${ms}ms`);
-        dots.classList.remove("run");
-        void dots.offsetWidth;
-        dots.classList.add("run");
-      }
+      fillStepDots(dotsRef.current, ms, fill);
       timer = setTimeout(() => {
-        if (visible && !document.hidden) next(1);
-        restart(AUTO_MS);
+        const go = visible && !document.hidden;
+        if (go) next(1);
+        restart(AUTO_MS, go);
       }, ms);
     }
     restartRef.current = restart;

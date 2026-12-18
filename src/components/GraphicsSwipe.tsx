@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import ArticleImage from "./ArticleImage";
 import Lightbox from "./Lightbox";
 import { GRAPHIC_RATIO, Graphic } from "@/lib/articles";
+import { fillStepDots } from "@/lib/stepDots";
 
-const AUTO_MS = 3000;
+const AUTO_MS = 5000;
 // After a touch, the next one comes this long after the finger lifts.
 const RESUME_MS = 5000;
 const FLY_MS = 1000;
@@ -26,6 +27,8 @@ export default function GraphicsSwipe({ graphics }: { graphics: Graphic[] }) {
   // copies of the first ones, then jumps back without animating, so it never rewinds.
   const [pos, setPos] = useState(0);
   const posRef = useRef(0);
+  // The step dots: the current graphic's dot fills over the time until the next one.
+  const dotsRef = useRef<HTMLDivElement>(null);
   const [snap, setSnap] = useState(false);
   const hoverRef = useRef(false);
   const loops = n > ROW;
@@ -83,12 +86,14 @@ export default function GraphicsSwipe({ graphics }: { graphics: Graphic[] }) {
     );
     observer.observe(box);
     let timer: ReturnType<typeof setTimeout> | undefined;
-    function restart(ms: number) {
+    function restart(ms: number, fill = true) {
       clearTimeout(timer);
+      fillStepDots(dotsRef.current, ms, fill);
       timer = setTimeout(() => {
         const wide = window.matchMedia("(min-width: 981px)").matches;
-        if (visible && !openRef.current && !document.hidden && !(wide && (hoverRef.current || !loops))) next(1);
-        restart(AUTO_MS);
+        const go = visible && !openRef.current && !document.hidden && !(wide && (hoverRef.current || !loops));
+        if (go) next(1);
+        restart(AUTO_MS, go);
       }, ms);
     }
     restartRef.current = restart;
@@ -243,11 +248,12 @@ export default function GraphicsSwipe({ graphics }: { graphics: Graphic[] }) {
       </div>
 
       {n > 1 && (
-        <div className={`wrap dots${loops ? "" : " gfx-few-dots"}`}>
+        <div className={`wrap dots step${loops ? "" : " gfx-few-dots"}`} ref={dotsRef}>
           {graphics.map((graphic, i) => (
             <button
               key={graphic.slug}
               type="button"
+              className={i < active ? "done" : undefined}
               aria-label={`${i + 1} / ${n}`}
               aria-current={i === active}
               onClick={() => {
