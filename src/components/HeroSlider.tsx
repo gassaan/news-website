@@ -18,6 +18,8 @@ const SWIPE_PX = 60;
 export default function HeroSlider({ articles }: { articles: Article[] }) {
   const n = articles.length;
   const stackRef = useRef<HTMLDivElement>(null);
+  // The step dots: the current story's dot fills over the time until the next one.
+  const dotsRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
   const [leaving, setLeaving] = useState<{ index: number; dir: 1 | -1 } | null>(
@@ -59,6 +61,14 @@ export default function HeroSlider({ articles }: { articles: Article[] }) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     function restart(ms: number) {
       clearTimeout(timer);
+      // Start the current dot filling again, over the time until the next story.
+      const dots = dotsRef.current;
+      if (dots) {
+        dots.style.setProperty("--dur", `${ms}ms`);
+        dots.classList.remove("run");
+        void dots.offsetWidth;
+        dots.classList.add("run");
+      }
       timer = setTimeout(() => {
         if (visible && !document.hidden) next(1);
         restart(AUTO_MS);
@@ -190,11 +200,12 @@ export default function HeroSlider({ articles }: { articles: Article[] }) {
         })}
       </div>
       {n > 1 && (
-        <div className="dots">
+        <div className="dots step" ref={dotsRef}>
           {articles.map((article, i) => (
             <button
               key={article.slug}
               type="button"
+              className={i < active ? "done" : undefined}
               aria-label={`${i + 1} / ${n}`}
               aria-current={i === active}
               onClick={() => {
