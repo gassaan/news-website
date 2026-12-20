@@ -546,6 +546,24 @@ async function likeCounts(env, ids) {
 
 // ---------- Router ----------
 
+// Cloudflare Turnstile ("are you human?", the site's HumanCheck.tsx): once its secret
+// is set, a comment must carry an answer Cloudflare confirms. Each answer works once.
+async function human(env, token, ip) {
+  if (!env.TURNSTILE_SECRET) return true;
+  if (typeof token !== "string" || !token || token.length > 2048) return false;
+  const form = new FormData();
+  form.append("secret", env.TURNSTILE_SECRET);
+  form.append("response", token);
+  if (ip) form.append("remoteip", ip);
+  try {
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form });
+    const out = await res.json();
+    return out.success === true && (!out.action || out.action === "comment");
+  } catch {
+    return false;
+  }
+}
+
 async function handle(request, env) {
   const h = cors(request, env);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
@@ -684,6 +702,10 @@ async function handle(request, env) {
   // Comment. "website" is a hidden form field only robots fill in.
   if (data.website) return json({ ok: true }, 200, h);
   if (!env.SANITY_TOKEN) return json({ error: "comments are not set up" }, 503, h);
+  if (!(await human(env, data.turnstile, request.headers.get("CF-Connecting-IP")))) {
+    console.warn(JSON.stringify({ event: "human-check-failed", reader: who }));
+    return json({ error: "human check" }, 403, h);
+  }
   const result = await addComment(env, data);
   return json(result, result.error ? 400 : 200, h);
 }

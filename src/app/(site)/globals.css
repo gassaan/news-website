@@ -5447,6 +5447,15 @@ a.slot:focus-visible {
   }
 }
 
+/* "Are you human?" check on comments (HumanCheck.tsx): hidden unless Cloudflare
+   needs a tap, then shown full width above the send button. */
+.human-check:empty {
+  display: none;
+}
+.human-check {
+  margin-block: 4px 10px;
+}
+
 /* ---------- Coming soon (before launch; lib/comingSoon.ts) ----------
    The whole site stays in the page but hidden; only this shows.
    Design "9h · Glass band": small logo, a soft purple glow, and a frosted

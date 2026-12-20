@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Comment } from "@/lib/articles";
 import { apiGet, apiOn, apiPost, remember, timeAgo, voterId } from "@/lib/api";
 import project from "@/sanity/project.json";
+import HumanCheck, { humanCheckOn, type HumanCheckHandle } from "./HumanCheck";
 
 // Reactions on comments, one per device: like, love or dislike. The service stores
 // them as numbers (and still calls likes and dislikes "up" and "down").
@@ -205,6 +206,12 @@ export default function CommentSection({
   // Until the comments arrive a loading bar stands in for the comments bar.
   const [loaded, setLoaded] = useState(!apiOn);
   const trap = useRef<HTMLInputElement>(null);
+  // The "are you human?" check (HumanCheck.tsx), started once someone writes a comment.
+  const [checking, setChecking] = useState(false);
+  const human = useRef<HumanCheckHandle | null>(null);
+  const keepHuman = useCallback((h: HumanCheckHandle | null) => {
+    human.current = h;
+  }, []);
   const nextId = useRef(0);
   const count = comments.reduce((n, c) => n + 1 + (c.replies?.length ?? 0), 0);
 
@@ -270,15 +277,18 @@ export default function CommentSection({
   }
 
   // Sends a comment or reply to the editors. Returns true when it was received.
-  async function send(body: string, author: string, parent?: string): Promise<boolean> {
+  async function send(body: string, author: string, parent?: string, check?: HumanCheckHandle | null): Promise<boolean> {
+    const turnstile = humanCheckOn && check ? await check.token() : undefined;
     const res = await apiPost<{ ok?: boolean }>("/comment", {
       target,
       kind,
       name: author,
       text: body,
       ...(parent ? { parent } : {}),
+      ...(turnstile ? { turnstile } : {}),
       website: trap.current?.value ?? "",
     });
+    check?.reset();
     return Boolean(res?.ok);
   }
 
@@ -287,7 +297,7 @@ export default function CommentSection({
     if (!name.trim() || !text.trim()) return;
     if (apiOn) {
       setBusy(true);
-      const ok = await send(text.trim(), name.trim());
+      const ok = await send(text.trim(), name.trim(), undefined, human.current);
       setBusy(false);
       setSent(ok ? "ok" : "error");
       if (!ok) return;
@@ -307,9 +317,9 @@ export default function CommentSection({
     setText("");
   }
 
-  async function submitReply(parentId: string, replyText: string, author: string): Promise<boolean> {
+  async function submitReply(parentId: string, replyText: string, author: string, check?: HumanCheckHandle | null): Promise<boolean> {
     if (apiOn) {
-      const ok = await send(replyText, author, parentId);
+      const ok = await send(replyText, author, parentId, check);
       if (ok) {
         remember("hulhangu-name", author);
         const waiting: Pending = { id: `pending-${Date.now()}`, parent: parentId, author, text: replyText, at: Date.now() };
@@ -361,7 +371,7 @@ export default function CommentSection({
 
   return (
     <section className="wrap narrow comments-wrap" id="comments">
-      <form className="comment-form" id="commentForm" onSubmit={submitComment}>
+      <form className="comment-form" id="commentForm" onSubmit={submitComment} onFocus={() => apiOn && setChecking(true)}>
         <h2>ކޮމެންޓް</h2>
         <label className="sr" htmlFor="cName">
           ނަން
@@ -388,6 +398,7 @@ export default function CommentSection({
         />
         {/* Left empty by people; robots that fill every box are ignored. */}
         <input ref={trap} className="sr" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+        {checking && <HumanCheck onHandle={keepHuman} />}
         <button className="btn-solid" type="submit" disabled={busy}>
           ފޮނުއްވާ
         </button>
@@ -512,7 +523,7 @@ export default function CommentSection({
                 <ReplyForm
                   defaultName={name || (remember("hulhangu-name") ?? "")}
                   askName={apiOn}
-                  onSubmit={(t, n) => submitReply(c.id, t, n)}
+                  onSubmit={(t, n, check) => submitReply(c.id, t, n, check)}
                 />
               )}
 
@@ -596,10 +607,14 @@ function ReplyForm({
   defaultName,
   askName,
 }: {
-  onSubmit: (text: string, name: string) => Promise<boolean>;
+  onSubmit: (text: string, name: string, check: HumanCheckHandle | null) => Promise<boolean>;
   defaultName: string;
   askName: boolean;
 }) {
+  const human = useRef<HumanCheckHandle | null>(null);
+  const keepHuman = useCallback((h: HumanCheckHandle | null) => {
+    human.current = h;
+  }, []);
   const [value, setValue] = useState("");
   const [who, setWho] = useState(defaultName);
   const [state, setState] = useState<"" | "busy" | "error">("");
@@ -610,7 +625,7 @@ function ReplyForm({
         e.preventDefault();
         if (!value.trim() || (askName && !who.trim())) return;
         setState("busy");
-        const ok = await onSubmit(value.trim(), who.trim());
+        const ok = await onSubmit(value.trim(), who.trim(), human.current);
         setState(ok ? "" : "error");
       }}
     >
@@ -635,6 +650,7 @@ function ReplyForm({
         onChange={(e) => setValue(e.target.value)}
         autoFocus
       />
+      {apiOn && <HumanCheck onHandle={keepHuman} />}
       <button className="btn-solid" type="submit" disabled={state === "busy"}>
         ފޮނުއްވާ
       </button>

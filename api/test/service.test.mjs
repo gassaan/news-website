@@ -64,6 +64,11 @@ globalThis.fetch = async (url, init = {}) => {
     return new Response(JSON.stringify(me));
   }
   if (u.includes("/data/mutate")) writes.push(init.body);
+  // Stand-in Turnstile: only the answer "human-ok" passes.
+  if (u.includes("turnstile/v0/siteverify")) {
+    const ok = init.body?.get?.("response") === "human-ok" && init.body?.get?.("secret") === "ts-secret";
+    return new Response(JSON.stringify({ success: ok, action: "comment" }));
+  }
   return new Response(JSON.stringify({ result: null }));
 };
 console.warn = () => {};
@@ -188,6 +193,18 @@ const adNums = await (await call("/ads/stats?ids=ad-1,ad-2", { token: "admin" })
 check(adNums["ad-1"]?.seen === 2 && adNums["ad-1"]?.taps === 1 && adNums["ad-2"]?.seen === 1, "adverts: seen and tapped once per person a day, shown to the administrator");
 const adDays = await (await call("/ads/stats?ids=ad-1&days=1", { token: "admin" })).json();
 check(adDays["ad-1"]?.days?.length === 1 && adDays["ad-1"].days[0].seen === 2, "adverts: each day's numbers for the advertiser's report");
+
+// --- "Are you human?" check on comments (Turnstile), once its secret is set
+const withCheck = { ...env, TURNSTILE_SECRET: "ts-secret" };
+const postChecked = (data, ip) =>
+  worker.fetch(new Request("https://api.test/comment", { method: "POST", body: JSON.stringify(data), headers: { Origin: SITE, "CF-Connecting-IP": ip } }), withCheck);
+const writesBefore = writes.length;
+check((await postChecked({ target: "article-1", name: "Ali", text: "hi" }, "203.0.113.71")).status === 403, "human check: a comment without an answer is refused");
+check((await postChecked({ target: "article-1", name: "Ali", text: "hi", turnstile: "fake" }, "203.0.113.72")).status === 403, "human check: a wrong answer is refused");
+check((await postChecked({ target: "article-1", name: "Ali", text: "hi", turnstile: "x".repeat(5000) }, "203.0.113.73")).status === 403, "human check: an oversized answer is refused");
+check(writes.length === writesBefore, "human check: refused comments never reach the dashboard");
+const passed = await postChecked({ target: "article-1", name: "Ali", text: "hi", turnstile: "human-ok" }, "203.0.113.74");
+check(passed.status === 200 && writes.length === writesBefore + 1 && !writes.at(-1).includes("human-ok"), "human check: a confirmed answer goes through, and the answer isn't stored");
 
 // --- Errors never show internals
 const broken = await worker.fetch(new Request("https://api.test/stats", { headers: { Origin: SITE } }), { ...env, DB: null });
