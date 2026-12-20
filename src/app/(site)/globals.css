@@ -52,7 +52,7 @@
   :root:not([data-theme="dark"]) {
     --ground: #efe8ff;
     --surface: #e1d5ff;
-    --line: #dacafd;
+    --line: #cdb7fb;
     --card-line: #cdb7fb;
     --band: #3e2180;
     --on-band: #ffffff;
@@ -99,7 +99,7 @@
 :root[data-theme="light"] {
   --ground: #efe8ff;
   --surface: #e1d5ff;
-  --line: #dacafd;
+  --line: #cdb7fb;
   --card-line: #cdb7fb;
   --band: #3e2180;
   --on-band: #ffffff;
