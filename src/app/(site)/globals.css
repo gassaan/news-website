@@ -5447,13 +5447,18 @@ a.slot:focus-visible {
   }
 }
 
-/* "Are you human?" check on comments (HumanCheck.tsx): hidden unless Cloudflare
-   needs a tap, then shown full width above the send button. */
-.human-check:empty {
-  display: none;
+/* "Are you human?" check on comments (HumanCheck.tsx): out of the way (taking no
+   room in the form) while it works quietly; shown full width above the send button
+   only when Cloudflare asks for a tap (.ask). */
+.human-check:not(.ask) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-.human-check {
-  margin-block: 4px 10px;
+.human-check.ask {
+  flex-basis: 100%;
 }
 
 /* ---------- Coming soon (before launch; lib/comingSoon.ts) ----------

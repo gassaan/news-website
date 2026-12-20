@@ -72,6 +72,9 @@ export default function HumanCheck({ onHandle }: { onHandle: (h: HumanCheckHandl
           callback: give,
           "expired-callback": () => give(""),
           "error-callback": () => give(""),
+          // Shown (and given room in the form) only while Cloudflare asks for a tap.
+          "before-interactive-callback": () => el.classList.add("ask"),
+          "after-interactive-callback": () => el.classList.remove("ask"),
         });
       })
       .catch(() => {});
