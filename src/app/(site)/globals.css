@@ -53,7 +53,7 @@
     --ground: #efe8ff;
     --surface: #e1d5ff;
     --line: #dacafd;
-    --card-line: rgba(62, 33, 128, 0.1);
+    --card-line: #cdb7fb;
     --band: #3e2180;
     --on-band: #ffffff;
     --accent: #3e2180;
@@ -100,7 +100,7 @@
   --ground: #efe8ff;
   --surface: #e1d5ff;
   --line: #dacafd;
-  --card-line: rgba(62, 33, 128, 0.1);
+  --card-line: #cdb7fb;
   --band: #3e2180;
   --on-band: #ffffff;
   --accent: #3e2180;
@@ -1075,7 +1075,7 @@ section {
 .card {
   position: relative;
   background: var(--surface);
-  /* A faint see-through edge in light mode; dark mode keeps its line. */
+  /* A soft lilac edge in light mode; dark mode keeps its line. */
   border: 1px solid var(--card-line);
   border-radius: 50px;
   box-shadow: var(--card-shadow);
