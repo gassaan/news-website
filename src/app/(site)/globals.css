@@ -5461,6 +5461,126 @@ a.slot:focus-visible {
   flex-basis: 100%;
 }
 
+/* ---------- Photo viewer (PhotoViewer.tsx, ArticlePhotos.tsx) ----------
+   Article photos full screen: the photo over a blurred, darkened copy of itself, the
+   caption in a frosted pill, round frosted buttons. */
+img.pv-open {
+  cursor: zoom-in;
+}
+.pv {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: #080018;
+  animation: pv-in 0.25s ease-out;
+}
+@keyframes pv-in {
+  from {
+    opacity: 0;
+  }
+}
+.pv-bg {
+  position: absolute;
+  inset: -40px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(28px) brightness(0.45);
+}
+.pv-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 68px) 12px 12px;
+}
+.pv-pic {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  transition: transform 0.25s cubic-bezier(0.3, 0, 0.2, 1);
+  -webkit-user-drag: none;
+}
+.pv-pic.pv-drag {
+  transition: none;
+}
+.pv-cap {
+  position: relative;
+  align-self: center;
+  max-width: min(92%, 640px);
+  margin: 0 16px calc(env(safe-area-inset-bottom, 0px) + 18px);
+  padding: 8px 18px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fff;
+  font-family: var(--font-reading);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.8;
+  text-align: center;
+}
+.pv-btn {
+  position: absolute;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  cursor: pointer;
+}
+.pv-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.pv-x {
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  left: 12px;
+}
+.pv-prev,
+.pv-next {
+  top: 50%;
+  margin-top: -22px;
+}
+.pv-prev {
+  right: 10px;
+}
+.pv-next {
+  left: 10px;
+}
+.pv-count {
+  position: absolute;
+  z-index: 2;
+  top: calc(env(safe-area-inset-top, 0px) + 23px);
+  right: 20px;
+  direction: ltr;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv,
+  .pv-pic {
+    animation: none;
+    transition: none;
+  }
+}
+
 /* ---------- Coming soon (before launch; lib/comingSoon.ts) ----------
    The whole site stays in the page but hidden; only this shows.
    Design "9h · Glass band": small logo, a soft purple glow, and a frosted

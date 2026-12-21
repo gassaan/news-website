@@ -25,6 +25,7 @@ import CommentSection from "@/components/CommentSection";
 import ViewCount from "@/components/ViewCount";
 import SectionCarousel from "@/components/SectionCarousel";
 import SideLatest from "@/components/SideLatest";
+import ArticlePhotos from "@/components/ArticlePhotos";
 import Card from "@/components/Card";
 import AdSlot, { InArticleAd } from "@/components/AdSlot";
 import NewsTicker from "@/components/NewsTicker";
@@ -149,6 +150,7 @@ export default async function ArticlePage({
         </div>
       </article>
 
+      <ArticlePhotos />
       <AdSlot place="article-end" className="art-end-ad" />
 
       {poll && (
