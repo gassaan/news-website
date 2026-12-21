@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useClient, useDocumentOperation, useFormValue, type DocumentActionDescription, type DocumentActionProps, type StringInputProps, type TextInputProps } from "sanity";
-import { ChoiceInput, photoUrl } from "./inputs";
+import { ChoiceInput, cardLetters, photoUrl } from "./inputs";
 import { useIsEditor } from "../roles";
 import { API_URL } from "../../lib/api";
 import { plainText } from "../../lib/richText";
@@ -18,6 +18,7 @@ export const STAGE_EN: Record<string, string> = { writing: "Writing", ready: "Re
 
 type Doc = {
   title?: string;
+  shortTitle?: string;
   category?: string;
   author?: { _ref?: string };
   image?: { asset?: { _ref?: string } };
@@ -44,6 +45,13 @@ export function ChecklistInput() {
     ...(title.length > HEADLINE_MAX
       ? [{ ok: false, must: false, text: "Headline is long", hint: `${title.length} letters; over ${HEADLINE_MAX} gets cut on the share picture` }]
       : []),
+    {
+      // The cards fit about 23 letters in their 2 lines on a phone (CardTitleInput).
+      ok: Boolean(doc.shortTitle?.trim()) || cardLetters(title) <= 23,
+      must: false,
+      text: "Short headline for cards",
+      hint: "The headline is long for the cards; write a short one (2 lines on a phone)",
+    },
     { ok: Boolean(doc.category), must: true, text: "Category" },
     { ok: Boolean(doc.author?._ref), must: true, text: "Writer" },
     { ok: Boolean(doc.image?.asset?._ref), must: true, text: "Main photo" },

@@ -21,7 +21,7 @@ export default function SideLatest({ articles }: { articles: Article[] }) {
           <Link key={a.slug} href={`/article/${a.slug}`} className="sl-card">
             <ArticleImage slug={a.slug} alt="" sizes="120px" sensitive={a.sensitive} />
             <div>
-              <h3>{a.title}</h3>
+              <h3>{a.shortTitle || a.title}</h3>
               <TimeAgo className="sl-time" iso={a.publishedAt} date={formatDhivehiDate(a.publishedAt)} />
             </div>
           </Link>

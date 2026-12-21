@@ -16,7 +16,7 @@ import {
 } from "sanity";
 import { toSlug } from "../slug";
 import { formatWhen } from "../dates";
-import { ThaanaNote, fixText, useThaanaTyping } from "./thaana";
+import { ThaanaNote, ThaanaStringInput, fixText, useThaanaTyping } from "./thaana";
 import "./editor.css";
 
 // Tap-friendly inputs for the editing form: round buttons instead of lists and
@@ -218,6 +218,91 @@ export function SummaryInput(props: TextInputProps) {
           {n} / {max}
         </span>
       </div>
+    </div>
+  );
+}
+
+// Short headline for the website's cards (article.shortTitle). Shows how many letters
+// it has, and measures it in the cards' own font (Democrats AK Black, 16px) at the
+// width of a news card on a common phone (136px on a 390px-wide iPhone; checked at
+// 134px so it never says a headline fits when the real card would need 3 lines) to
+// say whether it fits in the cards' 2 lines. Empty: the cards use the main headline.
+const CARD_WIDTH = 134;
+const CARD_FONT = '900 16px "HulhanguCard"';
+const FILI = /[\u07A6-\u07B0]/g;
+export const cardLetters = (t: string) => t.replace(FILI, "").replace(/\s+/g, " ").trim().length;
+
+let cardFont: Promise<boolean> | null = null;
+function loadCardFont(): Promise<boolean> {
+  cardFont ??= new FontFace("HulhanguCard", "url(/fonts/card-headline.woff2)")
+    .load()
+    .then((f) => {
+      document.fonts.add(f);
+      return true;
+    })
+    .catch(() => false);
+  return cardFont;
+}
+let measure: CanvasRenderingContext2D | null = null;
+function cardLines(text: string): number {
+  measure ??= document.createElement("canvas").getContext("2d");
+  if (!measure || !text.trim()) return 0;
+  measure.font = CARD_FONT;
+  let lines = 1;
+  let line = "";
+  for (const word of text.trim().split(/\s+/)) {
+    const next = line ? `${line} ${word}` : word;
+    if (!line || measure.measureText(next).width <= CARD_WIDTH) line = next;
+    else {
+      lines++;
+      line = word;
+    }
+  }
+  return lines;
+}
+
+export function CardTitleInput(props: StringInputProps) {
+  const title = (useFormValue(["title"]) as string | undefined) ?? "";
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let on = true;
+    loadCardFont().then((ok) => on && setReady(ok));
+    return () => {
+      on = false;
+    };
+  }, []);
+  const text = props.value ?? "";
+  const shown = text.trim() || title.trim();
+  const n = cardLetters(text);
+  const lines = ready ? cardLines(text) : 0;
+  const titleLines = ready ? cardLines(title) : 0;
+  const tone = !text.trim() ? (titleLines > 2 ? "warn" : "") : lines > 2 ? "over" : lines ? "ok" : "";
+  const status = !text.trim()
+    ? titleLines > 2
+      ? "Empty: the cards show the main headline, cut short with … on phones. Write a short one here."
+      : "Empty: the cards show the main headline (it fits)."
+    : !ready
+      ? "Checking…"
+      : lines > 2
+        ? `Too long: ${lines} lines on a phone card. Shorten it.`
+        : `Fits in ${lines === 1 ? "1 line" : "2 lines"} on a phone card.`;
+  return (
+    <div className="ef-stack">
+      <ThaanaStringInput {...props} />
+      <div className={`ef-cardfit ${tone}`} role="status">
+        <span className="ef-cardfit-n">
+          {n} letters <small>(about 23 always fit)</small>
+        </span>
+        <span>{status}</span>
+      </div>
+      {shown && (
+        <div className="ef-cardprev" aria-hidden="true">
+          <span className="ef-cardprev-label">On a phone card</span>
+          <span className="ef-cardprev-card">
+            <span className="ef-cardprev-text">{shown}</span>
+          </span>
+        </div>
+      )}
     </div>
   );
 }

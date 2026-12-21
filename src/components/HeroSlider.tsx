@@ -184,7 +184,7 @@ export default function HeroSlider({ articles }: { articles: Article[] }) {
               <div className="copy">
                 <h1>
                   <Link href={`/article/${article.slug}`} draggable={false}>
-                    {article.title}
+                    {article.shortTitle || article.title}
                   </Link>
                 </h1>
                 <p>{article.excerpt}</p>

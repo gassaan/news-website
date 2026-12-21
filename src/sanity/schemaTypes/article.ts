@@ -1,5 +1,5 @@
 import { defineType, defineField } from "sanity";
-import { AudioInput, ChoiceInput, PollPickInput, SummaryInput, WriterInput } from "../editor/inputs";
+import { AudioInput, CardTitleInput, ChoiceInput, PollPickInput, SummaryInput, WriterInput } from "../editor/inputs";
 import { ChecklistInput, STAGE_OPTIONS, StageInput, StatsInput } from "../editor/newsroom";
 import { CATEGORY_OPTIONS, FACEBOOK_FIELDSET, facebookFields, bodyField, dateTimeField, formatPublish, photoField, slugField, titleField } from "./fields";
 
@@ -20,6 +20,16 @@ export const article = defineType({
       components: { input: StageInput },
     }),
     titleField(),
+    defineField({
+      name: "shortTitle",
+      title: "ކާޑުގެ ކުރު ސުރުޚީ",
+      // Optional: the website's cards show this instead of the full headline, which
+      // can be cut short with … when it is longer than the cards' 2 lines.
+      description: "ސައިޓުގެ ކާޑުތަކުގައި ދައްކާނީ މިއެވެ. ފޯނުގައި 2 ލައިނުން ހަމަވާ ވަރަށް ކުރުކޮށް ލިޔުއްވާ. ހުސްކޮށް ބާއްވައިފިނަމަ މައި ސުރުޚީ ދައްކާނެ.",
+      type: "string",
+      components: { input: CardTitleInput },
+      validation: (r) => r.max(60),
+    }),
     slugField(),
     defineField({
       name: "category",

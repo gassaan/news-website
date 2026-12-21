@@ -17,6 +17,8 @@ export type Episode = {
 export type Article = {
   slug: string;
   title: string;
+  // A shorter headline for the cards (2 lines on a phone), when the newsroom wrote one.
+  shortTitle?: string;
   excerpt: string;
   body: string[];
   category: string;
