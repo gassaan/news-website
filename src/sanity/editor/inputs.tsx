@@ -4,6 +4,7 @@ import {
   set,
   unset,
   useClient,
+  useEditState,
   useFormValue,
   type ArrayOfObjectsInputProps,
   type BooleanInputProps,
@@ -768,6 +769,18 @@ export function AudioInput(props: ObjectInputProps) {
   const [take, setTake] = useState<{ blob: Blob; url: string } | null>(null);
   // A .wav being shrunk to .m4a before upload: how far along, 0–100.
   const [shrinking, setShrinking] = useState<number | null>(null);
+  // Remove asks first: the first tap arms it, a second tap within 4 seconds removes.
+  const [sure, setSure] = useState(false);
+  useEffect(() => {
+    if (!sure) return;
+    const t = setTimeout(() => setSure(false), 4000);
+    return () => clearTimeout(t);
+  }, [sure]);
+  // The live (published) article's recording, to offer it back when this copy has none.
+  const docId = ((useFormValue(["_id"]) as string | undefined) ?? "").replace(/^drafts\./, "");
+  const docType = (useFormValue(["_type"]) as string | undefined) ?? "article";
+  const live = useEditState(docId, docType, "low");
+  const liveRef = (live.published as { audio?: { asset?: { _ref?: string } } } | null)?.audio?.asset?._ref;
 
   useEffect(() => {
     if (!recorder) return;
@@ -902,13 +915,16 @@ export function AudioInput(props: ObjectInputProps) {
           <audio className="ef-audio-player" controls preload="metadata" src={fileUrl(ref, projectId, dataset)} />
           <div className="ef-photo-actions ef-audio-actions">
             <button type="button" disabled={readOnly} onClick={() => setChanging(true)}>
-              Change
+              Replace
             </button>
             <button
               type="button"
               className="ef-photo-remove"
+              aria-pressed={sure}
               disabled={readOnly}
               onClick={() => {
+                if (!sure) return setSure(true);
+                setSure(false);
                 try {
                   onChange(unset());
                 } catch {
@@ -916,12 +932,30 @@ export function AudioInput(props: ObjectInputProps) {
                 }
               }}
             >
-              Remove
+              {sure ? "Tap again to remove" : "Remove"}
             </button>
           </div>
         </>
       ) : (
         <>
+          {!ref && liveRef && liveRef !== ref && (
+            <div className="ef-audio-back">
+              <span>The live article still has its recording, but this copy doesn&apos;t.</span>
+              <button
+                type="button"
+                disabled={readOnly}
+                onClick={() => {
+                  try {
+                    onChange(set({ _type: "file", asset: { _type: "reference", _ref: liveRef } }));
+                  } catch {
+                    setError("The page is still connecting. Wait a moment and try again.");
+                  }
+                }}
+              >
+                Put it back
+              </button>
+            </div>
+          )}
           {pick}
           {changing && (
             <button type="button" className="ef-photo-link" onClick={() => setChanging(false)}>

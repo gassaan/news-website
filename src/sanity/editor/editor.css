@@ -2074,3 +2074,36 @@
   font: 900 16px/1.7 "HulhanguCard", sans-serif;
   color: #3e2180;
 }
+
+/* Audio: Remove armed (asks for a second tap), and the note offering the live
+   article's recording back when this copy has none. */
+.ef-photo-actions .ef-photo-remove[aria-pressed="true"] {
+  background: #e5484d;
+  border-color: #e5484d;
+  color: #fff;
+}
+.ef-audio-back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  direction: ltr;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, #f5a524 16%, transparent);
+  color: var(--ef-text);
+  font: 600 13px Inter, sans-serif;
+}
+.ef-audio-back span {
+  flex: 1 1 220px;
+}
+.ef-audio-back button {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  background: #8f66f0;
+  color: #fff;
+  font: 600 13px Inter, sans-serif;
+  cursor: pointer;
+}
