@@ -41,7 +41,7 @@ export default function Header() {
       <div className="wrap">
         <div className="bar">
           <Link href="/" aria-label="Hulhangu home" className="logo">
-            <Logo className="h-8" />
+            <Logo className="h-8" variant="base" />
           </Link>
 
           <nav className="main" aria-label="Main">

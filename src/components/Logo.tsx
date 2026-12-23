@@ -1,17 +1,26 @@
 import logoMask from "@/assets/hulhangu-logo-mask-web.png";
+import logoBaseMask from "@/assets/hulhangu-logo-base-web.png";
 
-export default function Logo({ className = "h-10" }: { className?: string }) {
+// The Hulhangu logo, drawn in the logo colour through the logo's shape. "base" is the
+// lettering alone, without the marks above it (the top bar); "full" is the whole logo.
+const SHAPES = {
+  full: { src: logoMask.src, ratio: "420/197" },
+  base: { src: logoBaseMask.src, ratio: "641/207" },
+};
+
+export default function Logo({ className = "h-10", variant = "full" }: { className?: string; variant?: keyof typeof SHAPES }) {
+  const shape = SHAPES[variant];
   return (
     <span
       className={`block ${className}`}
       style={{
-        aspectRatio: "420/197",
+        aspectRatio: shape.ratio,
         backgroundColor: "var(--logo)",
-        maskImage: `url(${logoMask.src})`,
+        maskImage: `url(${shape.src})`,
         maskRepeat: "no-repeat",
         maskPosition: "center",
         maskSize: "contain",
-        WebkitMaskImage: `url(${logoMask.src})`,
+        WebkitMaskImage: `url(${shape.src})`,
         WebkitMaskRepeat: "no-repeat",
         WebkitMaskPosition: "center",
         WebkitMaskSize: "contain",
