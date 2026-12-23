@@ -141,6 +141,7 @@ export default async function ArticlePage({
             />
             <ArticleActions
               title={article.title}
+              shortTitle={article.shortTitle}
               slug={article.slug}
               summary={article.excerpt.trim() || plainText(article.body).slice(0, 600)}
               date={formatDhivehiDate(article.publishedAt)}

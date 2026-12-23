@@ -9,12 +9,15 @@ export default function ArticleActions({
   summary,
   date,
   sensitive = false,
+  shortTitle,
 }: {
   title: string;
   slug: string;
   summary: string;
   date: string;
   sensitive?: boolean;
+  // The newsroom's short headline: the share picture uses it when the headline is too long.
+  shortTitle?: string;
 }) {
   const [toastVisible, setToastVisible] = useState(false);
   // The share button opens a small strip: Facebook, X and copy link.
@@ -110,7 +113,7 @@ export default function ArticleActions({
             </svg>
           </button>
         </div>
-        <ShareImage slug={slug} title={title} summary={summary} date={date} sensitive={sensitive} />
+        <ShareImage slug={slug} title={title} summary={summary} date={date} sensitive={sensitive} shortTitle={shortTitle} />
       </div>
       <p className="toast" id="toast" role="status" hidden={!toastVisible}>
         ލިންކު ކޮޕީ ކުރެވިއްޖެ

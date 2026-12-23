@@ -131,6 +131,7 @@ async function drawPicture(
   summary: string,
   date: string,
   sensitive = false,
+  shortTitle = "",
 ): Promise<Blob | null> {
   const headEl = document.querySelector("h1.headline");
   const bodyEl = document.querySelector(".art-body p") ?? document.body;
@@ -141,7 +142,7 @@ async function drawPicture(
   const dateFont = `700 ${FOOT.size}px ${getComputedStyle(document.body).fontFamily}`;
   const siteFont = `500 ${FOOT.size}px ${getComputedStyle(document.body).getPropertyValue("--font-latin") || "sans-serif"}`;
   await Promise.all([
-    document.fonts.load(headFontAt(HEAD.size), title),
+    document.fonts.load(headFontAt(HEAD.size), `${title} ${shortTitle}`),
     document.fonts.load(sumFont, summary),
     document.fonts.load(dateFont, date),
     document.fonts.load(siteFont, SITE),
@@ -223,15 +224,19 @@ async function drawPicture(
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
   const width = TEXT.right - TEXT.left;
+  // A headline too long to fit whole, even at the smallest size, is replaced by the
+  // newsroom's short headline (the one written for the cards), when there is one.
+  ctx.font = headFontAt(HEAD.min);
+  const head = wrap(ctx, title, width, Infinity).length > HEAD.max && shortTitle.trim() ? shortTitle.trim() : title;
   let headSize = HEAD.size;
   for (; headSize > HEAD.min; headSize -= 2) {
     ctx.font = headFontAt(headSize);
-    if (wrap(ctx, title, width, Infinity).length <= HEAD.max) break;
+    if (wrap(ctx, head, width, Infinity).length <= HEAD.max) break;
   }
   const headFont = headFontAt(headSize);
   const headLine = Math.round(headSize * HEAD.lineRatio);
   ctx.font = headFont;
-  const headLines = wrap(ctx, title, width, HEAD.max, true);
+  const headLines = wrap(ctx, head, width, HEAD.max, true);
   // The summary gets the lines that still fit (at most five).
   const room = inner.h - PAD * 2 - SHIFT - headLines.length * headLine - GAP - FOOT.gap - FOOT.line;
   const sumMax = Math.max(0, Math.min(SUM.max, Math.floor(room / SUM.line)));
@@ -284,12 +289,15 @@ export default function ShareImage({
   summary,
   date,
   sensitive = false,
+  shortTitle = "",
 }: {
   slug: string;
   title: string;
   summary: string;
   date: string;
   sensitive?: boolean;
+  // Used on the picture when the headline is too long to fit whole.
+  shortTitle?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [picture, setPicture] = useState<{ file: File; url: string } | null>(
@@ -300,17 +308,17 @@ export default function ShareImage({
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    window.hulhanguSharePicture = () => drawPicture(slug, title, summary, date, sensitive);
+    window.hulhanguSharePicture = () => drawPicture(slug, title, summary, date, sensitive, shortTitle);
     return () => {
       delete window.hulhanguSharePicture;
     };
-  }, [slug, title, summary, date, sensitive]);
+  }, [slug, title, summary, date, sensitive, shortTitle]);
 
   async function start() {
     setOpen(true);
     if (picture) return;
     setFailed(false);
-    const blob = await drawPicture(slug, title, summary, date, sensitive);
+    const blob = await drawPicture(slug, title, summary, date, sensitive, shortTitle);
     if (!blob) {
       setFailed(true);
       return;
