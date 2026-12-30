@@ -2235,7 +2235,7 @@ section {
   font-family: var(--font-reading);
   font-weight: 400;
   font-size: var(--fs);
-  line-height: 2.6;
+  line-height: 1.7;
   color: var(--art-ink);
   margin-top: clamp(28px, 4vw, 56px);
   column-count: 2;
